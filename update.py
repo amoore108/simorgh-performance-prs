@@ -6,6 +6,7 @@ but never adds one: anything that needs reading goes in `review`, for the task d
 import datetime
 import json
 import os
+import pathlib
 import re
 import sys
 import urllib.request
@@ -140,6 +141,36 @@ def update(data, pulls, now):
     data['checked'] = now
 
 
+def everything(path):
+    found = []
+    for page in range(1, 11):
+        items = api(f'{path}?per_page=100&page={page}')
+        found += items
+        if len(items) < 100:
+            break
+    return found
+
+
+def save_for_review(data, folder='review'):
+    """Saves what's needed to judge each pull request, so the review doesn't need access to simorgh."""
+    folder = pathlib.Path(folder)
+    folder.mkdir(exist_ok=True)
+    waiting = {item['n'] for item in data['review']}
+    for old in folder.glob('*.json'):
+        if int(old.stem) not in waiting:
+            old.unlink()
+    for number in sorted(waiting):
+        pull = api(f'{SOURCE}/pulls/{number}')
+        comments = everything(f'{SOURCE}/issues/{number}/comments') + everything(f'{SOURCE}/pulls/{number}/comments')
+        details = {key: pull[key] for key in ('number', 'title', 'state', 'draft', 'created_at', 'closed_at', 'merged_at')}
+        details['body'] = text(pull)
+        details['comments'] = [c['body'] for c in comments if c['user'] and c['user']['type'] != 'Bot']
+        details['files'] = [
+            {'name': f['filename'], 'added': f['additions'], 'removed': f['deletions'], 'patch': f.get('patch', '')[:4000]}
+            for f in everything(f'{SOURCE}/pulls/{number}/files')[:60]]
+        (folder / f'{number}.json').write_text(json.dumps(details, ensure_ascii=False, indent=1) + '\n')
+
+
 def main(path='data.json'):
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     with open(path) as file:
@@ -153,6 +184,7 @@ def main(path='data.json'):
     print(f'{len(pulls)} checked. To review: {data["review"]}')
     if '--dry-run' in sys.argv:
         return
+    save_for_review(data)
     with open(path, 'w') as file:
         file.write(dump(data))
 

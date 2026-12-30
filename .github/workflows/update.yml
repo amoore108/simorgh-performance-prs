@@ -24,7 +24,9 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'chore: Daily update' data.json
+          git add data.json
+          if [ -d review ]; then git add -A review; fi
+          git commit -m 'chore: Daily update'
           # Main may have moved on since this started.
           git pull --rebase origin main
           git push
