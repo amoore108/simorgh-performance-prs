@@ -1,7 +1,7 @@
-"""Brings data.json up to date with bbc/simorgh, and suggests new pull requests to add.
+"""Brings data.json up to date with bbc/simorgh, and finds new pull requests to consider.
 
 Run daily by .github/workflows/update.yml. It changes the state of pull requests already on the list,
-but never adds one: those go in a GitHub issue for a person to judge.
+but never adds one: anything that needs reading goes in `review`, for the task described in REVIEW.md.
 """
 import datetime
 import json
@@ -12,8 +12,6 @@ import urllib.request
 
 API = 'https://api.github.com/repos/'
 SOURCE = 'bbc/simorgh'
-HERE = 'amoore108/simorgh-performance-prs'
-ISSUE = 'Performance PRs to review'
 
 TITLE = re.compile(
     r'\bperf\b|performance|faster|speed|slow|latency|smaller|savings?\b|\bcach(?:e|es|ing)\b|\blazy|\bdefer'
@@ -33,10 +31,9 @@ MENTIONS = re.compile(r'(?:bbc/simorgh/pull/|#)(\d+)')
 BACKED_OUT = re.compile(r'revert|roll(?:s|ed|ing)?[ -]?back|back(?:s|ed|ing)? out', re.I)
 
 
-def api(path, payload=None):
+def api(path):
     request = urllib.request.Request(
-        path if path.startswith('https://') else API + path,
-        data=None if payload is None else json.dumps(payload).encode(),
+        API + path,
         headers={
             'accept': 'application/vnd.github+json',
             'authorization': f'Bearer {os.environ["GITHUB_TOKEN"]}',
@@ -111,34 +108,6 @@ def candidates(data, rows, pulls):
     ]
 
 
-def link(pull):
-    # Backticks stop a title mentioning people or other issues. redirect.github.com
-    # stops GitHub adding "mentioned this" to the pull request in simorgh.
-    title = re.sub(r'[`\s]+', ' ', pull['title']).strip()
-    return f'`{title}` ([{pull["number"]}](https://redirect.github.com/{SOURCE}/pull/{pull["number"]}))'
-
-
-def message(new, unsure):
-    parts = []
-    if new:
-        parts.append('These look performance related. Add the ones that belong to `data.json`:\n\n'
-                     + '\n'.join(f'- [ ] {link(p)}' for p in new))
-    if unsure:
-        parts.append('These might revert something on the list. If so, set `reverted` on it:\n\n'
-                     + '\n'.join(f'- [ ] {link(p)} mentions {", ".join(map(str, l))}' for p, l in unsure))
-    return '\n\n'.join(parts)
-
-
-def post(body):
-    """Comments on the open review issue, or starts one."""
-    issues = api(f'{HERE}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100')
-    issue = next((i for i in issues if i['title'] == ISSUE and 'pull_request' not in i), None)
-    if issue:
-        api(f'{HERE}/issues/{issue["number"]}/comments', {'body': body})
-    else:
-        api(f'{HERE}/issues', {'title': ISSUE, 'body': body})
-
-
 def dump(data):
     """One pull request per line, so a change to one is a one-line diff."""
     def line(value):
@@ -147,17 +116,28 @@ def dump(data):
     return '{\n' + head + '"rows": [\n' + ',\n'.join(map(line, data['rows'])) + '\n]\n}\n'
 
 
+def queue(data, number, why, **more):
+    if not any(item['n'] == number and item['why'] == why for item in data['review']):
+        data['review'].append({'n': number, 'why': why, **more})
+
+
 def update(data, pulls, now):
     rows = {row['n']: row for row in data['rows']}
     for number, row in rows.items():
         if number in pulls:
+            before = row['s']
             update_state(row, pulls[number])
-    unsure = update_reverts(rows, pulls, data['checked'])
-    new = candidates(data, rows, pulls)
+            # Authors often add their figures before merging.
+            if row['s'] == 'merged' != before and 'm' not in row:
+                queue(data, number, 'figures')
+    for pull, listed in update_reverts(rows, pulls, data['checked']):
+        queue(data, pull['number'], 'revert', of=listed)
+    new = [pull['number'] for pull in candidates(data, rows, pulls)]
+    for number in new:
+        queue(data, number, 'new')
     # Once it's on the list, there's no need to remember it was suggested.
-    data['suggested'] = [n for n in data['suggested'] if n not in rows] + [p['number'] for p in new]
+    data['suggested'] = [n for n in data['suggested'] if n not in rows] + new
     data['checked'] = now
-    return new, unsure
 
 
 def main(path='data.json'):
@@ -169,14 +149,10 @@ def main(path='data.json'):
     for row in data['rows']:
         if row['s'] == 'open' and row['n'] not in pulls:
             pulls[row['n']] = api(f'{SOURCE}/pulls/{row["n"]}')
-    new, unsure = update(data, pulls, now)
-    print(f'{len(pulls)} checked, {len(new)} suggested, {len(unsure)} possible reverts')
-    body = message(new, unsure)
+    update(data, pulls, now)
+    print(f'{len(pulls)} checked. To review: {data["review"]}')
     if '--dry-run' in sys.argv:
-        print(body)
         return
-    if body:
-        post(body)
     with open(path, 'w') as file:
         file.write(dump(data))
 

@@ -21,9 +21,10 @@ def row(number, state='merged', draft=False, **more):
 
 
 def run(rows, *pulls, suggested=()):
-    data = {'checked': THEN, 'after': 100, 'suggested': list(suggested), 'rows': rows}
-    new, unsure = update.update(data, {p['number']: p for p in pulls}, NOW)
-    return data, [p['number'] for p in new], [(p['number'], listed) for p, listed in unsure]
+    data = {'checked': THEN, 'after': 100, 'suggested': list(suggested), 'review': [], 'rows': rows}
+    update.update(data, {p['number']: p for p in pulls}, NOW)
+    new = [i['n'] for i in data['review'] if i['why'] == 'new']
+    return data, new, [(i['n'], i['of']) for i in data['review'] if i['why'] == 'revert']
 
 
 class States(unittest.TestCase):
@@ -76,10 +77,13 @@ class Candidates(unittest.TestCase):
         self.assertEqual(new, [104])
         self.assertEqual(data['suggested'], [102, 104])
 
-    def test_titles_cannot_mention_anyone(self):
-        text = update.message([pull(101, 'Cache `@someone` #5')], [])
-        self.assertIn('`Cache @someone #5`', text)
-        self.assertNotIn('//github.com', text)
+    def test_merged_without_figures_is_read_again_once(self):
+        merged = '2027-01-01T10:00:00Z'
+        data, _, _ = run([row(1, 'open'), row(2, 'open', m=[{}]), row(3)],
+                         pull(1, merged=merged), pull(2, merged=merged), pull(3, merged=merged))
+        self.assertEqual(data['review'], [{'n': 1, 'why': 'figures'}])
+        update.update(data, {1: pull(1, merged=merged)}, NOW)
+        self.assertEqual(len(data['review']), 1)
 
 
 class File(unittest.TestCase):
