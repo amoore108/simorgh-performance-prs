@@ -21,7 +21,7 @@ def row(number, state='merged', draft=False, **more):
 
 
 def run(rows, *pulls, suggested=()):
-    data = {'checked': THEN, 'after': 100, 'suggested': list(suggested), 'review': [], 'rows': rows}
+    data = {'checked': THEN, 'after': 100, 'titles': 100, 'suggested': list(suggested), 'review': [], 'rows': rows}
     update.update(data, {p['number']: p for p in pulls}, NOW)
     new = [i['n'] for i in data['review'] if i['why'] == 'new']
     return data, new, [(i['n'], i['of']) for i in data['review'] if i['why'] == 'revert']
@@ -84,6 +84,26 @@ class Candidates(unittest.TestCase):
         self.assertEqual(data['review'], [{'n': 1, 'why': 'figures'}])
         update.update(data, {1: pull(1, merged=merged)}, NOW)
         self.assertEqual(len(data['review']), 1)
+
+
+class Titles(unittest.TestCase):
+    def test_passes_on_every_other_new_title_once(self):
+        data, new, _ = run([row(104)], pull(99, 'Old'), pull(101, 'Smaller tidy'), pull(102, 'Tidy up'),
+                           pull(103, 'Bump x', kind='Bot'), pull(104, 'Listed'))
+        self.assertEqual(new, [101])
+        self.assertEqual(data['review'][1:], [{'n': 102, 'why': 'title', 'title': 'Tidy up'}])
+        self.assertEqual(data['titles'], 104)
+        data['review'] = []
+        update.update(data, {102: pull(102, 'Tidy up')}, NOW)
+        self.assertEqual(data['review'], [])
+        # Figures added later still get it read properly.
+        update.update(data, {102: pull(102, 'Tidy up', 'Build went from 90s to 40s')}, NOW)
+        self.assertEqual(data['review'], [{'n': 102, 'why': 'new'}])
+
+    def test_figures_replace_a_waiting_title(self):
+        data, _, _ = run([], pull(102, 'Tidy up'))
+        update.update(data, {102: pull(102, 'Tidy up', 'Build went from 90s to 40s')}, NOW)
+        self.assertEqual(data['review'], [{'n': 102, 'why': 'new'}])
 
 
 class File(unittest.TestCase):

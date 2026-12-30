@@ -134,8 +134,15 @@ def update(data, pulls, now):
     for pull, listed in update_reverts(rows, pulls, data['checked']):
         queue(data, pull['number'], 'revert', of=listed)
     new = [pull['number'] for pull in candidates(data, rows, pulls)]
+    # One whose title was waiting may have gained figures since.
+    data['review'] = [item for item in data['review'] if item['why'] != 'title' or item['n'] not in new]
     for number in new:
         queue(data, number, 'new')
+    # The word list misses some, so every other new title gets read too. `titles` is the last one passed on.
+    for number, pull in sorted(pulls.items()):
+        if number > data['titles'] and number not in rows and number not in new and by_person(pull):
+            queue(data, number, 'title', title=pull['title'])
+    data['titles'] = max([data['titles'], *pulls])
     # Once it's on the list, there's no need to remember it was suggested.
     data['suggested'] = [n for n in data['suggested'] if n not in rows] + new
     data['checked'] = now
@@ -156,6 +163,7 @@ def save_for_review(data, folder='review'):
     folder = pathlib.Path(folder)
     folder.mkdir(exist_ok=True)
     waiting = {item['n'] for item in data['review']}
+    only_title = {item['n'] for item in data['review'] if item['why'] == 'title'}
     for old in folder.glob('*.json'):
         if int(old.stem) not in waiting:
             old.unlink()
@@ -166,7 +174,7 @@ def save_for_review(data, folder='review'):
         details['body'] = text(pull)
         details['comments'] = [c['body'] for c in comments if c['user'] and c['user']['type'] != 'Bot']
         details['files'] = [
-            {'name': f['filename'], 'added': f['additions'], 'removed': f['deletions'], 'patch': f.get('patch', '')[:4000]}
+            {'name': f['filename'], 'added': f['additions'], 'removed': f['deletions'], 'patch': '' if number in only_title else f.get('patch', '')[:4000]}
             for f in everything(f'{SOURCE}/pulls/{number}/files')[:60]]
         (folder / f'{number}.json').write_text(json.dumps(details, ensure_ascii=False, indent=1) + '\n')
 
