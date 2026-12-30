@@ -10,7 +10,7 @@ The list is a snapshot from 30 December 2026 and doesn't update itself. Each pul
 
 - `n`, `t`, `pr`: PR number, the title shown, and the original PR title (used by search)
 - `s`, `d`, `draft`: state (`merged`, `open` or `closed`), its date, and whether it's an open draft
-- `area`: who benefits (`Readers`, `Server` or `Engineers`)
+- `area`: who benefits (`Readers`, `Server` or `Developer experience`)
 - `note`: extra context, or an empty string
 - `m`: measurements. Leave it out if the PR doesn't give before and after figures
 
