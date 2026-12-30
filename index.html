@@ -56,7 +56,7 @@ dt{font-size:15px;font-weight:500}
 dd{margin:0 0 8px}
 @media(max-width:480px){dialog{padding:0 18px 20px}}
 h2 span{color:var(--muted);font-weight:400;margin-inline-start:4px;font-variant-numeric:tabular-nums}
-.wait{visibility:hidden}.broken :is(.how,.keys,.tools,section,footer){display:none}
+.wait{visibility:hidden}.broken :is(.how,.keys,.tools,section,.panel,footer){display:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;font-size:15px}
 th{text-align:start;font-weight:500;font-size:13px;color:var(--muted);padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}
@@ -87,7 +87,17 @@ details[open] .more,details:not([open]) .less{display:none}
 .st{display:flex;gap:7px;align-items:center;font-weight:500}
 .st.merged{color:var(--merged)}.st.open{color:var(--amber-text)}.st.closed{color:var(--closed)}.st.reverted{color:var(--red-text)}
 .c-s{width:124px}
-section+section{margin-top:56px}
+/* Matches the panels on the Emotion to SCSS page. */
+.panel{margin-top:40px;border:1px solid var(--line);border-radius:14px}
+.panel>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:16px 20px;border-radius:13px;text-decoration:none}
+.panel>summary:hover{background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
+.panel>summary h2{color:var(--fg)}
+.panel>summary .sub{margin-top:2px;text-wrap:pretty}
+.panel>summary::after{content:'';grid-column:2;grid-row:1/3;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-3px) rotate(45deg);transition:transform .15s}
+.panel[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.panel[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.inside{padding:0 20px 8px}.inside table{margin-top:0}.inside tr:last-child td{border-bottom:0}
+@media(prefers-reduced-motion:reduce){.panel>summary::after{transition:none}}
 .none{padding:20px 0;color:var(--muted)}
 [hidden]{display:none!important}
 footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
@@ -98,7 +108,7 @@ footer p+p{margin-top:8px}
 @media(max-width:700px){
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 table,tbody{display:block}
-tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line)}.inside tr:last-child{border-bottom:0}
 td{border:0;padding:0;display:block}
 td{grid-column:1/-1}
 .state{display:flex;gap:10px;align-items:baseline}.state small{margin:0}
@@ -133,12 +143,16 @@ td{grid-column:1/-1}
 <ul id="m" role="list"></ul>
 <p class="none" id="m0" hidden>No measured fixes match.</p>
 </section>
-<section>
+<details class="panel" id="rest">
+<summary>
 <h2>No before and after given <span id="un"></span></h2>
-<p class="sub">These also set out to improve performance, but the pull request doesn't give both figures. Newest first.</p>
+<span class="sub">These also set out to improve performance, but the pull request doesn't give both figures.</span>
+</summary>
+<div class="inside">
 <table><thead><tr><th>Fix</th><th class="c-s">State</th></tr></thead><tbody id="u"></tbody></table>
 <p class="none" id="u0" hidden>Nothing here matches.</p>
-</section>
+</div>
+</details>
 <footer class="sub">
 <p>Put together from all 11,444 pull requests in bbc/simorgh on 30 December 2026.<span id="live"></span> The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.</p>
 </footer>
@@ -186,7 +200,7 @@ const meas=l=>{const n=l.length>4?3:l.length,rest=l.slice(n),w=rest.filter(worse
 const mrow=r=>`<li class="pr">${fix(r,'div')}<div>${meas(r.m)}</div>${state(r,'div')}</li>`;
 const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
 const cnt=(l,s)=>l.filter(r=>r.s==s).length;
-let M,U;
+let M,U,opened=false;
 const btn=[...document.querySelectorAll('[data-s]')];
 let s='';
 const slug=v=>v.toLowerCase().replaceAll(' ','-');
@@ -204,6 +218,9 @@ if(o=='new')m.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
 u.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
 $('m').innerHTML=m.map(mrow).join('');$('u').innerHTML=u.map(urow).join('');
 for(const [k,l] of [['m',m],['u',u]]){$(k+'n').textContent=l.length;(k=='m'?$(k):$(k).parentElement).hidden=!l.length;$(k+'0').hidden=!!l.length}
+// Don't leave the only matches hidden in the closed panel.
+const only=!m.length&&!!u.length,rest=$('rest');
+if(only&&!rest.open)rest.open=opened=true;else if(!only&&opened)rest.open=opened=false;
 const p=new URLSearchParams();
 if(s)p.set('state',s);if(a)p.set('area',slug(a));if(o!='new')p.set('sort',o);if($('find').value.trim())p.set('q',$('find').value.trim());
 try{history.replaceState(null,'',(p.size?'?'+p:location.pathname)+location.hash)}catch{}
