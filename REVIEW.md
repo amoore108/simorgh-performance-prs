@@ -45,4 +45,4 @@ See "Updating it" in the README for the fields, and copy the style of the entrie
 - `m`: only figures the author gives, both before and after, for the same thing measured the same way. Never work out, estimate or fill in a missing one. Copy them exactly into `bl` and `al`. `b` and `a` are the same values as plain numbers in one shared unit; for a range, use its middle. Put the one that matters most to the person who benefits first, and include ones that got worse. If the figures aren't clear, leave `m` out.
 - `s`, `d`, `draft`: `d` is when it was merged or closed, or opened if it's still open.
 
-The order of `rows` is "Best first": measured ones first, the most useful improvement at the top, judged by how much it saves and who feels it. Merged come before open, and open before closed. Ones without figures go after all the measured ones, newest first.
+The order of `rows` is "Best first": measured ones first, the most useful improvement at the top, judged by how much it saves and how many people benefit. Merged come before open, and open before closed. Ones without figures go after all the measured ones, newest first.
