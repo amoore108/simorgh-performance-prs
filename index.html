@@ -103,9 +103,10 @@ td:last-child,th:last-child{padding-right:0}
 .meas em{font-style:normal;color:var(--red-text)}
 @media(pointer:coarse){.meas button{min-height:44px;border-radius:22px}}
 [aria-expanded=true]>.more,[aria-expanded=false]>.less{display:none}
-.st{display:flex;gap:7px;align-items:center;font-weight:500}
+.st{flex:none;display:flex;gap:7px;align-items:center;font-weight:500}
+#u small span{white-space:nowrap}
 .st.merged{color:var(--merged)}.st.open{color:var(--amber-text)}.st.closed{color:var(--closed)}.st.reverted{color:var(--red-text)}
-.c-s{width:124px}
+.c-s{width:150px}
 /* Matches the panels on the Emotion to SCSS page. */
 .panel{margin-top:40px;border:1px solid var(--line);border-radius:14px}
 .panel>summary::-webkit-details-marker{display:none}
@@ -223,7 +224,8 @@ return `${x>=9.95?Math.round(x)+'×':x>=1.095?x.toFixed(1)+'×':((1-m.a/m.b)*100
 const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const name={merged:'Merged',open:'Open',closed:'Closed'};
 const means={merged:'Added to Simorgh',open:'Still in progress',closed:'Never merged'};
-const state=(r,el='td')=>`<${el} class="state"><span class="st ${r.reverted?'reverted':r.s}"><i class="sq ${r.reverted?'reverted':r.s}"></i>${r.reverted?'Reverted':r.draft?'Open draft':name[r.s]}</span><small>${r.s=='open'?'Since ':r.reverted?'Merged ':''}${date(r.d)}</small></${el}>`;
+const label=r=>r.reverted?'Reverted':r.draft?'Open draft':name[r.s];
+const state=(r,el='td')=>`<${el} class="state"><span class="st ${r.reverted?'reverted':r.s}"><i class="sq ${r.reverted?'reverted':r.s}"></i>${label(r)}</span><small>${r.reverted?`<span>Merged ${date(r.d)},</span> <span>then reverted</span>`:(r.s=='open'?'Since ':'')+date(r.d)}</small></${el}>`;
 const fix=(r,el='td')=>`<${el} class="fix"><a href="${url(r.n)}">${esc(r.t)}</a><small>#${r.n}</small>${r.reverted?`<small>${links(`Reverted by #${r.reverted}`)}</small>`:''}${r.note?`<small>${links(r.note)}</small>`:''}</${el}>`;
 const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b)).toFixed(4)})"></i>${t}`;
 const figs=m=>m.k=='score'?`<span>${esc(m.bl)} to</span> <b>${esc(m.al)}</b>`:`<div class="bars"><span>${bar(m.b,`<span class="vh">Before</span><span>${esc(m.bl)}</span>`,m)}</span><span>${bar(m.a,`<span class="vh">After</span><b>${esc(m.al)}</b>`,m)}</span></div>`;
@@ -246,7 +248,7 @@ for(const i of ['area','sort']){const o=items(i).find(o=>o.value&&slug(o.value)=
 $('find').value=from.get('q')||'';
 const draw=()=>{
 const q=$('find').value.trim().toLowerCase().replace(/^#/,''),a=$('area').value,o=$('sort').value;
-const ok=r=>(!s||r.s==s)&&(!a||r.area==a)&&(!q||`${r.n} ${r.t} ${r.pr} ${(r.m||[]).map(m=>m.l+' '+m.c).join(' ')} ${r.note}`.toLowerCase().includes(q));
+const ok=r=>(!s||r.s==s)&&(!a||r.area==a)&&(!q||`${r.n} ${r.t} ${r.pr} ${label(r)} ${name[r.s]} ${(r.m||[]).map(m=>m.l+' '+m.c).join(' ')} ${r.note}`.toLowerCase().includes(q));
 const m=M.filter(ok),u=U.filter(ok);
 if(o=='gain')m.sort((x,y)=>ratio(y.m[0])-ratio(x.m[0]));
 if(o=='new')m.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
