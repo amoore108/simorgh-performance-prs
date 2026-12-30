@@ -1,0 +1,31 @@
+name: Daily update
+
+on:
+  schedule:
+    - cron: '43 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: daily-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover tests
+      - run: python3 update.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit the new data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: Daily update' data.json
+          # Main may have moved on since this started.
+          git pull --rebase origin main
+          git push

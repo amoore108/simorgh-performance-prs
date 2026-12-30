@@ -12,6 +12,16 @@ The filters, sort order and search are kept in the URL, so you can copy it to sh
 
 ## Updating it
 
+`.github/workflows/update.yml` runs `update.py` once a day. It:
+
+- updates pull requests on the list that have been merged, closed, reopened or taken out of draft
+- marks merged ones as reverted when the revert was made with GitHub's Revert button
+- lists new pull requests that look performance related, and any other possible reverts, in an issue called "Performance PRs to review"
+
+It never adds a pull request to the list. Someone has to decide whether it belongs and which figures matter. The page shows when the last check was, and says so if it was over three days ago.
+
+To run it by hand, run the "Daily update" workflow. `python3 update.py --dry-run` prints what it would suggest without changing anything, and needs a `GITHUB_TOKEN`. `tests/` runs before each update.
+
 Each pull request is one line in `data.json`:
 
 - `n`, `t`, `pr`: PR number, the title shown, and the original PR title (used by search)
