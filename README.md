@@ -6,7 +6,9 @@ It's a single static file with no build step. Open `index.html` in a browser to 
 
 ## Updating it
 
-The list is a snapshot from 30 December 2026 and doesn't update itself. Each pull request is one line in the `rows` array in `index.html`:
+The list is a snapshot from 30 December 2026 and doesn't pick up new pull requests. When the page loads, it asks GitHub whether the open ones have been merged or closed, and shows the answer. If GitHub can't be reached, it shows the state saved in the file.
+
+Each pull request is one line in the `rows` array in `index.html`:
 
 - `n`, `t`, `pr`: PR number, the title shown, and the original PR title (used by search)
 - `s`, `d`, `draft`: state (`merged`, `open` or `closed`), its date, and whether it's an open draft

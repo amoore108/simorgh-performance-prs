@@ -119,7 +119,7 @@ td{grid-column:1/-1}
 <p class="none" id="u0" hidden>Nothing here matches.</p>
 </section>
 <footer class="sub">
-<p>Taken from all 11,444 pull requests in bbc/simorgh on 30 December 2026. The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.</p>
+<p>Taken from all 11,444 pull requests in bbc/simorgh on 30 December 2026. The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.<span id="live"></span></p>
 <p>Left out: routine dependency updates, Lighthouse and logging configuration, experiment tracking, and small or repeated attempts at the same change.</p>
 </footer>
 </main>
@@ -259,10 +259,14 @@ const one=m=>`<div class="one${worse(m)?' worse':''}"><div class="lab">${esc(m.l
 const meas=l=>{const n=l.length>4?3:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<details><summary><span class="more">Show ${rest.length} more${w?`, ${w} worse`:''}</span><span class="less">Show fewer</span></summary>${rest.map(one).join('')}</details>`:'')};
 const mrow=r=>`<tr>${fix(r)}<td class="meas">${meas(r.m)}</td>${state(r)}</tr>`;
 const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
-const M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m),cnt=(l,s)=>l.filter(r=>r.s==s).length;
+const cnt=(l,s)=>l.filter(r=>r.s==s).length;
+let M,U;
+const summary=()=>{
+M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m);
 $('head').textContent=`${cnt(rows,'merged')} performance PRs merged into Simorgh`;
 $('lead').innerHTML=`<b>${cnt(M,'merged')} of them have a before and after figure.</b> ${cnt(rows,'open')} more are open, and ${cnt(rows,'closed')} were closed without merging. ${cnt(rows.filter(r=>r.reverted),'merged')} of the merged ones were later reverted.`;
 $('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${cnt(M,s)} measured</small></div>`).join('');
+};
 const btn=[...document.querySelectorAll('[data-s]')];
 let s='';
 const draw=()=>{
@@ -278,7 +282,26 @@ for(const [k,l] of [['m',m],['u',u]]){$(k+'n').textContent=l.length;$(k).parentE
 btn.forEach(b=>b.addEventListener('click',()=>{s=b.dataset.s;btn.forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}));
 for(const i of ['area','sort'])$(i).addEventListener('change',draw);
 $('find').addEventListener('input',draw);
-draw();
+summary();draw();
+// The list is a snapshot, so ask GitHub whether the open ones have moved on. Answers are kept for an hour to stay under its rate limit.
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('prs'))||{}}catch{return {}}})();
+const check=async r=>{
+let c=saved[r.n];
+if(!c||(c.s=='open'&&Date.now()-c.at>36e5)){
+const res=await fetch(`https://api.github.com/repos/bbc/simorgh/issues/${r.n}`,{signal:AbortSignal.timeout(8000)});
+if(!res.ok)throw Error(res.status);
+const p=await res.json(),merged=p.pull_request.merged_at;
+c=saved[r.n]={s:p.state=='open'?'open':merged?'merged':'closed',d:merged||p.closed_at||p.created_at,draft:p.state=='open'&&!!p.draft,at:Date.now()};
+}
+const changed=c.s!=r.s||c.draft!=r.draft;
+if(changed)Object.assign(r,{s:c.s,d:c.d,draft:c.draft});
+return changed;
+};
+Promise.allSettled(rows.filter(r=>r.s=='open').map(check)).then(l=>{
+try{localStorage.setItem('prs',JSON.stringify(saved))}catch{}
+if(l.some(x=>x.value)){summary();draw()}
+if(l.every(x=>x.status=='fulfilled'))$('live').textContent=' Whether the open ones have since been merged or closed is checked on GitHub when you load the page.';
+});
 }
 </script>
 </body>
