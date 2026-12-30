@@ -19,3 +19,7 @@ Each measurement has a label (`l`), context (`c`), before and after numbers (`b`
 "Best first" uses the order of the array. The number of pull requests checked and the snapshot date are in the footer.
 
 Figures come from the authors' own PR descriptions, comments and screenshots, and weren't re-run.
+
+## Deploying
+
+Pushing doesn't deploy the site. Automatic deployments are turned off in `vercel.json` to stay within the Vercel deployment limit, so each production deployment is started by hand.
