@@ -20,7 +20,7 @@ If a pull request's file is missing, leave it in `review` for the next day.
 
 ## What belongs
 
-Its main aim was to make something faster, smaller or lighter: pages for readers, the servers behind them, or builds and tests for developers. Open, merged and closed ones all count, and so do ones that give no figures.
+Its main aim was to make something faster, smaller or lighter: pages for users, the servers behind them, or builds and tests for developers. Open, merged and closed ones all count, and so do ones that give no figures.
 
 Leave out:
 
@@ -39,8 +39,8 @@ If it's a close call, leave it out.
 
 See "Updating it" in the README for the fields, and copy the style of the entries already there.
 
-- `t`: what changed for the person who benefits, in plain words, in under 60 characters. Not the original title.
-- `area`: `Page performance` for what readers download or wait for, `Server performance` for rendering, caching and Lambdas, `Developer experience` for builds, tests and CI.
+- `t`: what changed for the person who benefits, in plain words, in under 60 characters. Not the original title. Say "users", not "readers".
+- `area`: `Page performance` for what users download or wait for, `Server performance` for rendering, caching and Lambdas, `Developer experience` for builds, tests and CI.
 - `note`: only what someone needs to read the figures fairly, such as an estimate, a local test or a trade-off. Usually empty.
 - `m`: only figures the author gives, both before and after, for the same thing measured the same way. Never work out, estimate or fill in a missing one. Copy them exactly into `bl` and `al`. `b` and `a` are the same values as plain numbers in one shared unit; for a range, use its middle. Put the one that matters most to the person who benefits first, and include ones that got worse. If the figures aren't clear, leave `m` out.
 - `s`, `d`, `draft`: `d` is when it was merged or closed, or opened if it's still open.
