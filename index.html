@@ -26,7 +26,7 @@ p{margin:0}
 .keys span{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:15px;line-height:1.3}
 .keys small{display:block;margin-top:4px;font-size:13px;line-height:1.3;color:var(--muted)}
 i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
-.sq.merged{background:var(--accent)}.sq.open{border:2px solid var(--amber)}.sq.closed{background:color-mix(in srgb,var(--fg) 30%,var(--bg))}
+.sq.merged{background:var(--accent)}.sq.open{border:2px solid var(--amber)}.sq.reverted{border:2px solid var(--red-text)}.sq.closed{background:color-mix(in srgb,var(--fg) 30%,var(--bg))}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-bottom:36px}
 .tools button,.tools select,.tools input{font:inherit;min-height:44px;color:var(--fg)}
 .states{display:flex;gap:2px;margin-inline:-14px auto}
@@ -65,7 +65,7 @@ summary::-webkit-details-marker{display:none}
 summary:hover{color:var(--fg)}
 details[open] .more,details:not([open]) .less{display:none}
 .st{display:flex;gap:7px;align-items:center;font-weight:500}
-.st.merged{color:var(--accent-text)}.st.open{color:var(--amber-text)}.st.closed{color:var(--muted)}
+.st.merged{color:var(--accent-text)}.st.open{color:var(--amber-text)}.st.closed{color:var(--muted)}.st.reverted{color:var(--red-text)}
 .c-m{width:56%}.c-s{width:124px}
 section+section{margin-top:56px}
 .none{padding:20px 0;color:var(--muted)}
@@ -178,8 +178,8 @@ const rows=[
 {"n": 14229, "area": "Page performance", "t": "Shrink placeholder styles on AMP pages", "note": "", "s": "merged", "d": "2026-07-17T12:10:55Z", "pr": "ENH: smaller blocks", "draft": false},
 {"n": 14028, "area": "Server performance", "t": "Remove Express and unused dependencies", "note": "", "s": "merged", "d": "2026-05-21T09:02:44Z", "pr": "Remove Express + unused dependencies", "draft": false},
 {"n": 14025, "area": "Page performance", "t": "Stop the account banner shifting the page", "note": "", "s": "merged", "d": "2026-05-18T13:40:30Z", "pr": "[WS-2657]:  Remove layout shift for Promotional Banner on first paint using SSR inline script (non‑signed‑in users)", "draft": false},
-{"n": 13968, "area": "Server performance", "t": "Extend caching further", "note": "Reverted by #13978", "s": "merged", "d": "2026-05-02T07:36:07Z", "pr": "ENH: more caching", "draft": false},
-{"n": 13962, "area": "Server performance", "t": "Cache more page types for longer", "note": "Reverted by #13979", "s": "merged", "d": "2026-05-01T07:47:17Z", "pr": "ENH: new caching policy", "draft": false},
+{"n": 13968, "area": "Server performance", "t": "Extend caching further", "note": "Reverted by #13978", "s": "merged", "d": "2026-05-02T07:36:07Z", "pr": "ENH: more caching", "draft": false, "reverted": true},
+{"n": 13962, "area": "Server performance", "t": "Cache more page types for longer", "note": "Reverted by #13979", "s": "merged", "d": "2026-05-01T07:47:17Z", "pr": "ENH: new caching policy", "draft": false, "reverted": true},
 {"n": 13563, "area": "Developer experience", "t": "Run PR checks in parallel", "note": "", "s": "open", "d": "2025-12-17T16:52:20Z", "pr": "Spike: Investigate using parallel GitHub actions to speed up PR builds", "draft": true},
 {"n": 13535, "area": "Server performance", "t": "Cache backend responses in memory", "note": "", "s": "open", "d": "2025-12-11T15:34:11Z", "pr": "Add BFF response LRU cache in Next to reduce SSR latency [DNM]", "draft": true},
 {"n": 13407, "area": "Page performance", "t": "Send 2G readers to the Lite site", "note": "", "s": "merged", "d": "2026-01-06T13:42:50Z", "pr": "WS-1400: Add client side redirect to .lite site for 2g and slow 2g Users", "draft": false},
@@ -207,7 +207,7 @@ const rows=[
 {"n": 9655, "area": "Page performance", "t": "Fix preload links that weren't being used", "note": "", "s": "merged", "d": "2021-11-09T13:53:06Z", "pr": "add crossorigin=anonymous to preload links", "draft": false},
 {"n": 9640, "area": "Page performance", "t": "Preload critical JavaScript", "note": "", "s": "merged", "d": "2021-11-08T10:12:35Z", "pr": "render loadable preload links", "draft": false},
 {"n": 9584, "area": "Page performance", "t": "Send modern browsers a smaller bundle", "note": "", "s": "merged", "d": "2021-12-06T13:23:02Z", "pr": "Differential serving using module/nomodule scripts", "draft": false},
-{"n": 9542, "area": "Page performance", "t": "Optimise AMP pages on the server", "note": "Reverted, restored, then removed in #9650", "s": "merged", "d": "2021-11-03T10:39:29Z", "pr": "AMP Optimizer Integration SSR", "draft": false},
+{"n": 9542, "area": "Page performance", "t": "Optimise AMP pages on the server", "note": "Reverted, restored, then removed in #9650", "s": "merged", "d": "2021-11-03T10:39:29Z", "pr": "AMP Optimizer Integration SSR", "draft": false, "reverted": true},
 {"n": 9436, "area": "Page performance", "t": "Help browsers pick the right image size", "note": "", "s": "merged", "d": "2021-09-23T08:38:22Z", "pr": "Add sizes attribute to image component in Story, Photo Gallery, Article and Media Asset pages", "draft": false},
 {"n": 8671, "area": "Page performance", "t": "Preload the lead image", "note": "", "s": "merged", "d": "2021-01-28T17:45:10Z", "pr": "Add a preload tag that applies only to the lead image", "draft": false},
 {"n": 8359, "area": "Page performance", "t": "Stop styles leaking between services", "note": "", "s": "merged", "d": "2020-11-13T11:09:11Z", "pr": "Fix global styles leaking between services and leading to a lot of duplication", "draft": false},
@@ -251,7 +251,7 @@ if(m.k=='count')return `${Math.min(99,Math.round((1-m.a/m.b)*100))}% ${good}`;
 return `${x>=9.95?Math.round(x)+'×':x>=1.095?x.toFixed(1)+'×':((1-m.a/m.b)*100).toFixed(1)+'%'} ${good}`};
 const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const name={merged:'Merged',open:'Open',closed:'Closed'};
-const state=r=>`<td class="state"><span class="st ${r.s}"><i class="sq ${r.s}"></i>${r.draft?'Open draft':name[r.s]}</span><small>${r.s=='open'?'Since ':''}${date(r.d)}</small></td>`;
+const state=r=>`<td class="state"><span class="st ${r.reverted?'reverted':r.s}"><i class="sq ${r.reverted?'reverted':r.s}"></i>${r.reverted?'Reverted':r.draft?'Open draft':name[r.s]}</span><small>${r.s=='open'?'Since ':r.reverted?'Merged ':''}${date(r.d)}</small></td>`;
 const fix=r=>`<td class="fix"><a href="${url(r.n)}">${esc(r.t)}</a><small>#${r.n}</small>${r.note?`<small>${links(r.note)}</small>`:''}</td>`;
 const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b)).toFixed(4)})"></i>${t}`;
 const figs=m=>m.k=='score'?`<span>${esc(m.bl)} →</span> <b>${esc(m.al)}</b>`:`<div class="bars"><span>${bar(m.b,`<span class="vh">Before</span><span>${esc(m.bl)}</span>`,m)}</span><span>${bar(m.a,`<span class="vh">After</span><b>${esc(m.al)}</b>`,m)}</span></div>`;
@@ -261,7 +261,7 @@ const mrow=r=>`<tr>${fix(r)}<td class="meas">${meas(r.m)}</td>${state(r)}</tr>`;
 const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
 const M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m),cnt=(l,s)=>l.filter(r=>r.s==s).length;
 $('head').textContent=`${cnt(rows,'merged')} performance PRs merged into Simorgh`;
-$('lead').innerHTML=`<b>${cnt(M,'merged')} of them have a before and after figure.</b> ${cnt(rows,'open')} more are open, and ${cnt(rows,'closed')} were closed without merging. ${cnt(rows.filter(r=>/^Reverted/.test(r.note)),'merged')} of the merged ones were later reverted.`;
+$('lead').innerHTML=`<b>${cnt(M,'merged')} of them have a before and after figure.</b> ${cnt(rows,'open')} more are open, and ${cnt(rows,'closed')} were closed without merging. ${cnt(rows.filter(r=>r.reverted),'merged')} of the merged ones were later reverted.`;
 $('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${cnt(M,s)} measured</small></div>`).join('');
 const btn=[...document.querySelectorAll('[data-s]')];
 let s='';

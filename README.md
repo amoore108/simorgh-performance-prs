@@ -10,6 +10,7 @@ The list is a snapshot from 30 December 2026 and doesn't update itself. Each pul
 
 - `n`, `t`, `pr`: PR number, the title shown, and the original PR title (used by search)
 - `s`, `d`, `draft`: state (`merged`, `open` or `closed`), its date, and whether it's an open draft
+- `reverted`: `true` if it was merged and later backed out. It still counts as merged
 - `area`: what it improves (`Page performance`, `Server performance` or `Developer experience`)
 - `note`: extra context, or an empty string
 - `m`: measurements. Leave it out if the PR doesn't give before and after figures
