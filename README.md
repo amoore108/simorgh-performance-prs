@@ -39,4 +39,6 @@ Figures come from the authors' own PR descriptions, comments and screenshots, an
 
 ## Deploying
 
-Pushing doesn't deploy the site. Automatic deployments are turned off in `vercel.json` to stay within the Vercel deployment limit, so each production deployment is started by hand.
+Pushing to `main` doesn't deploy the site. `vercel.json` turns automatic deployments off for every branch except `preview`, to stay within the Vercel deployment limit, so each production deployment is started by hand.
+
+Design changes go on the `preview` branch first. Each push to it deploys to https://simorgh-performance-prs-git-preview-amoores-projects.vercel.app. Once a change is ready, squash it into `main`.

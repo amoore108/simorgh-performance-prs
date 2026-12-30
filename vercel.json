@@ -3,6 +3,9 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "public",
   "git": {
-    "deploymentEnabled": false
+    "deploymentEnabled": {
+      "**": false,
+      "preview": true
+    }
   }
 }
