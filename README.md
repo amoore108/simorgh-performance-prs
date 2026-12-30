@@ -2,9 +2,9 @@
 
 A one-page list of performance pull requests in [bbc/simorgh](https://github.com/bbc/simorgh), with before and after figures and whether each one was merged.
 
-`index.html` is the page and `data.json` is the list. There's no build step. The page reads `data.json` from this repo's `main` branch, so new data shows up within about five minutes without a deployment. If GitHub can't be reached, it uses the copy that was deployed.
+`index.html` is the page and `data.json` is the list. When the site is deployed, `build.mjs` puts the list into the page, so it shows straight away. The page then checks `data.json` on this repo's `main` branch and updates itself if that's newer, so new data shows up within about five minutes without a deployment.
 
-To run it locally, run `python3 -m http.server` and open http://localhost:8000, which uses your local `data.json`.
+To run it locally, run `python3 -m http.server` and open http://localhost:8000, which reads `data.json` directly. To see it as it's deployed, run `node build.mjs` and serve `public/`.
 
 ## Sharing a view
 

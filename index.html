@@ -39,7 +39,7 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .tools input{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
 .tools input::placeholder{color:var(--muted)}
 h2 span{color:var(--muted);font-weight:400;margin-inline-start:4px;font-variant-numeric:tabular-nums}
-.wait :is(.keys,.tools,section,footer){display:none}
+.wait{visibility:hidden}.broken :is(.keys,.tools,section,footer){display:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;font-size:15px}
 th{text-align:start;font-weight:500;font-size:13px;color:var(--muted);padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}
@@ -124,12 +124,12 @@ td{grid-column:1/-1}
 <p>Left out: routine dependency updates, Lighthouse and logging configuration, experiment tracking, and small or repeated attempts at the same change.</p>
 </footer>
 </main>
+<script type="application/json" id="data"></script>
 <script>
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const url=n=>`https://github.com/bbc/simorgh/pull/${n}`;
 const links=s=>esc(s).replace(/(^|[^&\w])#(\d{3,5})\b/g,(m,a,n)=>`${a}<a style="font:inherit" href="${url(n)}">#${n}</a>`);
-const start=({rows,checked})=>{
 const words={size:['smaller','larger'],time:['faster','slower'],count:['fewer','more'],mem:['less','more']};
 const ratio=m=>m.b/m.a;
 const worse=m=>m.k=='score'?m.a<m.b:m.a>m.b;
@@ -148,10 +148,7 @@ const meas=l=>{const n=l.length>4?3:l.length,rest=l.slice(n),w=rest.filter(worse
 const mrow=r=>`<tr>${fix(r)}<td class="meas">${meas(r.m)}</td>${state(r)}</tr>`;
 const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
 const cnt=(l,s)=>l.filter(r=>r.s==s).length;
-const M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m);
-$('head').textContent=`${cnt(rows,'merged')} performance PRs merged into Simorgh`;
-$('lead').innerHTML=`<b>${cnt(M,'merged')} of them have a before and after figure.</b> ${cnt(rows,'open')} more are open, and ${cnt(rows,'closed')} were closed without merging. ${cnt(rows.filter(r=>r.reverted),'merged')} of the merged ones were later reverted.`;
-$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${cnt(M,s)} measured</small></div>`).join('');
+let M,U;
 const btn=[...document.querySelectorAll('[data-s]')];
 let s='';
 const slug=v=>v.toLowerCase().replaceAll(' ','-');
@@ -176,18 +173,26 @@ try{history.replaceState(null,'',(p.size?'?'+p:location.pathname)+location.hash)
 btn.forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.s);draw()}));
 for(const i of ['area','sort'])$(i).addEventListener('change',draw);
 $('find').addEventListener('input',draw);
-draw();
+const stamp=checked=>{
 const old=Date.now()-new Date(checked)>3*864e5;
 $('live').textContent=` Whether each one is open, merged, closed or reverted was last checked on ${date(checked)}.${old?' The daily check may have stopped.':''}`;
+};
+const show=({rows,checked})=>{
+M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m);
+$('head').textContent=`${cnt(rows,'merged')} performance PRs merged into Simorgh`;
+$('lead').innerHTML=`<b>${cnt(M,'merged')} of them have a before and after figure.</b> ${cnt(rows,'open')} more are open, and ${cnt(rows,'closed')} were closed without merging. ${cnt(rows.filter(r=>r.reverted),'merged')} of the merged ones were later reverted.`;
+$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${cnt(M,s)} measured</small></div>`).join('');
+stamp(checked);
+draw();
 document.querySelector('main').classList.remove('wait');
 };
-// The list comes from main, so new data doesn't need a deployment. The deployed copy is the fallback.
+// build.mjs puts data.json in the page, so the list shows straight away. Main may have newer data, which doesn't need a deployment.
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(6000)});if(!r.ok)throw Error(`${u}: ${r.status}`);return r.json()};
-const local=['localhost','127.0.0.1'].includes(location.hostname);
-get(local?'data.json':'https://raw.githubusercontent.com/amoore108/simorgh-performance-prs/main/data.json')
-.catch(()=>get('data.json'))
-.then(start)
-.catch(e=>{console.error(e);$('lead').textContent="The list didn't load. Try refreshing the page."});
+const built=JSON.parse($('data').textContent||'null');
+if(built){
+show(built);
+get('https://raw.githubusercontent.com/amoore108/simorgh-performance-prs/main/data.json').then(d=>{if(d.checked>built.checked)JSON.stringify(d.rows)==JSON.stringify(built.rows)?stamp(d.checked):show(d)}).catch(console.error);
+}else get('data.json').then(show).catch(e=>{console.error(e);$('lead').textContent="The list didn't load. Try refreshing the page.";document.querySelector('main').className='broken'});
 </script>
 </body>
 </html>
