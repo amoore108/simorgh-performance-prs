@@ -6,6 +6,15 @@
 <title>Simorgh performance fixes</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Performance pull requests in bbc/simorgh, with before and after figures and whether each one was merged.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Simorgh performance fixes">
+<meta property="og:description" content="Performance pull requests in bbc/simorgh, with before and after figures and whether each one was merged.">
+<meta property="og:url" content="https://simorgh-performance-prs.vercel.app/">
+<meta property="og:image" content="https://simorgh-performance-prs.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Simorgh performance fixes: what each one improved, before and after.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:fallback}
@@ -76,6 +85,7 @@ td:last-child,th:last-child{padding-right:0}
 .one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,226px) 96px;gap:4px 16px;align-items:start}
 #m{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;font-size:15px;line-height:1.4}
 .pr{display:grid;grid-template-columns:minmax(0,25fr) minmax(0,55fr) 124px;gap:12px 24px;padding:20px 24px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,var(--bg))}
+.pr>.state{grid-area:1/3}.pr>.meas{grid-area:1/2}
 .one+.one,details .one{margin-top:20px}
 .lab{font-weight:500}.lab small{font-weight:400;margin:0}
 .ba{color:var(--muted)}.ba b{color:var(--fg);font-weight:500}.ba span,.ba b{white-space:nowrap}
@@ -119,7 +129,7 @@ tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16
 td{border:0;padding:0;display:block}
 td{grid-column:1/-1}
 .state{display:flex;gap:10px;align-items:baseline}.state small{margin:0}
-.pr{grid-template-columns:minmax(0,1fr);padding:16px}
+.pr{grid-template-columns:minmax(0,1fr);padding:16px}.pr>:is(.state,.meas){grid-area:auto}.pr>.state{margin-top:-4px}
 }
 </style>
 </head>
@@ -215,8 +225,9 @@ const fix=(r,el='td')=>`<${el} class="fix"><a href="${url(r.n)}">${esc(r.t)}</a>
 const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b)).toFixed(4)})"></i>${t}`;
 const figs=m=>m.k=='score'?`<span>${esc(m.bl)} to</span> <b>${esc(m.al)}</b>`:`<div class="bars"><span>${bar(m.b,`<span class="vh">Before</span><span>${esc(m.bl)}</span>`,m)}</span><span>${bar(m.a,`<span class="vh">After</span><b>${esc(m.al)}</b>`,m)}</span></div>`;
 const one=m=>`<div class="one${worse(m)?' worse':''}"><div class="lab">${esc(m.l)}${m.c?`<small>${esc(m.c)}</small>`:''}</div><div class="ba num">${figs(m)}</div><div class="gain num">${gain(m)}</div></div>`;
-const meas=l=>{const n=l.length>4?3:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<details><summary><span class="more">Show ${rest.length} more${w?`, ${w} worse`:''}</span><span class="less">Show fewer</span></summary>${rest.map(one).join('')}</details>`:'')};
-const mrow=r=>`<li class="pr">${fix(r,'div')}<div>${meas(r.m)}</div>${state(r,'div')}</li>`;
+// Two each, or three rather than a button that only shows one more.
+const meas=l=>{const n=l.length>3?2:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<details><summary><span class="more">Show ${rest.length} more${w?`, ${w} worse`:''}</span><span class="less">Show fewer</span></summary>${rest.map(one).join('')}</details>`:'')};
+const mrow=r=>`<li class="pr">${fix(r,'div')}${state(r,'div')}<div class="meas">${meas(r.m)}</div></li>`;
 const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
 const cnt=(l,s)=>l.filter(r=>r.s==s).length;
 let M,U,opened=false;

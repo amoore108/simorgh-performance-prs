@@ -13,5 +13,6 @@ const font = `data:font/woff2;base64,${readFileSync(`.${FONT}`, 'base64')}`;
 
 rmSync('public', {recursive: true, force: true});
 cpSync('favicon.svg', 'public/favicon.svg');
+cpSync('og.png', 'public/og.png');
 cpSync('fonts/LICENSE', 'public/fonts/LICENSE');
 writeFileSync('public/index.html', html.replace(FONT, font).replace(SLOT, () => SLOT.replace('></', `>${data}</`)));
