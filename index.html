@@ -142,7 +142,7 @@ td{grid-column:1/-1}
 <button type="button" id="area" value="" popovertarget="area-menu" aria-haspopup="menu"><span class="vh">Area: </span><span>All areas</span></button>
 <div id="area-menu" class="menu" popover role="menu" aria-label="Area">
 <button type="button" role="menuitemradio" aria-checked="true" value=""><b>All areas</b><small>Everything on the list</small></button>
-<button type="button" role="menuitemradio" aria-checked="false" value="Page performance"><b>Page performance</b><small>What readers download or wait for</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="Page performance"><b>Page performance</b><small>What users download or wait for</small></button>
 <button type="button" role="menuitemradio" aria-checked="false" value="Server performance"><b>Server performance</b><small>Building, caching and sending pages</small></button>
 <button type="button" role="menuitemradio" aria-checked="false" value="Developer experience"><b>Developer experience</b><small>Builds, tests and local development</small></button>
 </div>
@@ -178,7 +178,7 @@ td{grid-column:1/-1}
 <dialog id="about" aria-labelledby="about-title">
 <div class="top"><h2 id="about-title">How PRs are chosen and measured</h2><button type="button" id="shut" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button></div>
 <h3>What counts</h3>
-<p>A PR is on the list if its main aim was to make something faster, smaller or lighter. That could be pages for readers, the servers behind them, or builds and tests for developers.</p>
+<p>A PR is on the list if its main aim was to make something faster, smaller or lighter. That could be pages for users, the servers behind them, or builds and tests for developers.</p>
 <p>All 11,444 PRs up to 30 December 2026 were searched for performance words, such as "cache", "bundle" or "lazy", and for figures, such as "90 s to 40 s". The matches were then read and chosen by judgement, with help from AI. New PRs are read and judged every day, also with AI.</p>
 <p>Routine dependency updates, Lighthouse and logging configuration, experiment tracking, and small or repeated attempts at the same change are left out.</p>
 <h3>Where the figures come from</h3>
