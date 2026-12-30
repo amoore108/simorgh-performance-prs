@@ -86,7 +86,7 @@ td:last-child,th:last-child{padding-right:0}
 #m{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;font-size:15px;line-height:1.4}
 .pr{display:grid;grid-template-columns:minmax(0,25fr) minmax(0,55fr) 124px;gap:12px 24px;padding:20px 24px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,var(--bg))}
 .pr>.state{grid-area:1/3}.pr>.meas{grid-area:1/2}
-.one+.one,details .one{margin-top:20px}
+.one+.one,.others .one{margin-top:20px}
 .lab{font-weight:500}.lab small{font-weight:400;margin:0}
 .ba{color:var(--muted)}.ba b{color:var(--fg);font-weight:500}.ba span,.ba b{white-space:nowrap}
 .bars{display:grid;gap:4px;--v:92px}
@@ -96,22 +96,20 @@ td:last-child,th:last-child{padding-right:0}
 .worse .bars>span:last-child i{background:var(--red-text)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gain{font-weight:500}.worse .gain{color:var(--red-text)}
-.meas details{margin-top:16px}
-summary{cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}
-.meas summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,var(--fg) 20%,var(--bg));border-radius:18px;font-size:14px;font-weight:500}
-.meas summary:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
-.meas summary::after{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
-.meas [open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.meas button{margin-top:16px;color:var(--fg);background:none;font:inherit;line-height:1.4;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,var(--fg) 20%,var(--bg));border-radius:18px;font-size:14px;font-weight:500}
+.meas button:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
+.meas button::after{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
+.meas [aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
 .meas em{font-style:normal;color:var(--red-text)}
-@media(pointer:coarse){.meas summary{min-height:44px;border-radius:22px}}
-details[open] .more,details:not([open]) .less{display:none}
+@media(pointer:coarse){.meas button{min-height:44px;border-radius:22px}}
+[aria-expanded=true]>.more,[aria-expanded=false]>.less{display:none}
 .st{display:flex;gap:7px;align-items:center;font-weight:500}
 .st.merged{color:var(--merged)}.st.open{color:var(--amber-text)}.st.closed{color:var(--closed)}.st.reverted{color:var(--red-text)}
 .c-s{width:124px}
 /* Matches the panels on the Emotion to SCSS page. */
 .panel{margin-top:40px;border:1px solid var(--line);border-radius:14px}
-.panel>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:16px 20px;border-radius:13px;text-decoration:none}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:16px 20px;border-radius:13px;text-decoration:none}
 .panel>summary:hover{background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
 .panel>summary h2{color:var(--fg)}
 .panel>summary .sub{margin-top:2px;font-size:14px;text-wrap:pretty}
@@ -121,7 +119,7 @@ details[open] .more,details:not([open]) .less{display:none}
 .inside{padding:0 20px 8px}.inside table{margin-top:0}.inside tr:last-child td{border-bottom:0}
 @media(prefers-reduced-motion:reduce){.panel>summary::after{transition:none}}
 .none{padding:20px 0;color:var(--muted)}
-[hidden]{display:none!important}
+[hidden]:not([hidden=until-found]){display:none!important}
 footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
 footer p+p{margin-top:8px}
 @media(max-width:960px){.tools input{flex:1 1 100%}}
@@ -231,7 +229,7 @@ const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b
 const figs=m=>m.k=='score'?`<span>${esc(m.bl)} to</span> <b>${esc(m.al)}</b>`:`<div class="bars"><span>${bar(m.b,`<span class="vh">Before</span><span>${esc(m.bl)}</span>`,m)}</span><span>${bar(m.a,`<span class="vh">After</span><b>${esc(m.al)}</b>`,m)}</span></div>`;
 const one=m=>`<div class="one${worse(m)?' worse':''}"><div class="lab">${esc(m.l)}${m.c?`<small>${esc(m.c)}</small>`:''}</div><div class="ba num">${figs(m)}</div><div class="gain num">${gain(m)}</div></div>`;
 // Two each, or three rather than a button that only shows one more.
-const meas=l=>{const n=l.length>3?2:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<details><summary><span class="more">Show ${rest.length} more${w?`, <em>${w} worse</em>`:''}</span><span class="less">Show fewer</span></summary>${rest.map(one).join('')}</details>`:'')};
+const meas=l=>{const n=l.length>3?2:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<div class="others" hidden="until-found">${rest.map(one).join('')}</div><button type="button" aria-expanded="false"><span class="more">Show ${rest.length} more${w?`, <em>${w} worse</em>`:''}</span><span class="less">Show fewer</span></button>`:'')};
 const mrow=r=>`<li class="pr">${fix(r,'div')}${state(r,'div')}<div class="meas">${meas(r.m)}</div></li>`;
 const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
 const cnt=(l,s)=>l.filter(r=>r.s==s).length;
@@ -285,6 +283,17 @@ const stamp=checked=>{
 const old=Date.now()-new Date(checked)>3*864e5;
 $('live').textContent=` Whether each one is open, merged, closed or reverted was last checked on ${date(checked)}.${old?' The daily check may have stopped.':''}`;
 };
+const expand=(b,on)=>{b.previousElementSibling.hidden=on?false:'until-found';b.setAttribute('aria-expanded',on)};
+$('m').addEventListener('click',e=>{
+const b=e.target.closest('.meas button');
+if(!b)return;
+const on=b.getAttribute('aria-expanded')=='false',y=b.getBoundingClientRect().top;
+expand(b,on);
+// The button follows the list, so closing it would otherwise leave you further down the page.
+if(!on)scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'});
+});
+// Find in page can reach the hidden ones.
+$('m').addEventListener('beforematch',e=>expand(e.target.closest('.others').nextElementSibling,true));
 const about=$('about');
 $('how').addEventListener('click',()=>about.showModal());
 $('shut').addEventListener('click',()=>about.close());
