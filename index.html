@@ -29,14 +29,21 @@ p{margin:0}
 i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .sq.merged{background:var(--merged)}.sq.open{border:2px solid var(--amber)}.sq.reverted{border:2px solid var(--red-text)}.sq.closed{background:var(--closed)}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-bottom:36px}
-.tools button,.tools select,.tools input{font:inherit;min-height:44px;color:var(--fg)}
+.tools button,.tools input{font:inherit;min-height:44px;color:var(--fg)}
 .states{display:flex;gap:2px;margin-inline:-14px auto}
 .states button{border:0;border-radius:10px;padding:0 14px;background:none;color:var(--muted);cursor:pointer}
 .states button:hover{color:var(--fg)}
 .states button[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 8%,var(--bg));color:var(--fg);font-weight:500}
 .picks{display:flex;gap:20px}
-.tools select{appearance:none;field-sizing:content;border:0;border-radius:6px;padding:0 20px 0 0;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right center/12px}
-.tools select option{background:var(--bg);color:var(--fg)}
+.picks>button{border:0;border-radius:6px;padding:0 20px 0 0;cursor:pointer;white-space:nowrap;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right center/12px}
+/* The script places each menu under its button. */
+.menu{position:absolute;inset:auto;margin:0;width:min(320px,calc(100vw - 32px));padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--fg);box-shadow:0 8px 28px rgb(0 0 0/.18)}
+.menu button{display:block;width:100%;padding:9px 34px 10px 12px;border:0;border-radius:9px;background:none;text-align:start;line-height:1.35;cursor:pointer}
+.menu :is(button:hover,button:focus-visible){background:color-mix(in srgb,var(--fg) 7%,var(--bg))}
+.menu button:focus-visible{outline-offset:-2px}
+.menu b{display:block;font-weight:500}.menu small{display:block;margin-top:2px;font-size:14px;color:var(--muted);text-wrap:pretty}
+.menu [aria-checked=true]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6.5 2.5 2.5 5.5-6'/%3E%3C/svg%3E") no-repeat right 12px top 13px/13px}
+.menu [aria-checked=true]:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--fg) 7%,var(--bg))}
 .tools input{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
 .tools input::placeholder{color:var(--muted)}
 .how{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:10px 0;margin-top:4px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
@@ -132,14 +139,25 @@ td{grid-column:1/-1}
 <button type="button" data-s="closed" aria-pressed="false">Closed</button>
 </div>
 <div class="picks">
-<select id="area" aria-label="Area"><option value="">All areas</option><option value="Page performance">Page performance</option><option value="Server performance">Server performance</option><option value="Developer experience">Developer experience</option></select>
-<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rank">Best first</option><option value="gain">Biggest gain</option></select>
+<button type="button" id="area" value="" popovertarget="area-menu" aria-haspopup="menu"><span class="vh">Area: </span><span>All areas</span></button>
+<div id="area-menu" class="menu" popover role="menu" aria-label="Area">
+<button type="button" role="menuitemradio" aria-checked="true" value=""><b>All areas</b><small>Everything on the list</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="Page performance"><b>Page performance</b><small>What readers download or wait for</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="Server performance"><b>Server performance</b><small>Building, caching and sending pages</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="Developer experience"><b>Developer experience</b><small>Builds, tests and local development</small></button>
+</div>
+<button type="button" id="sort" value="new" popovertarget="sort-menu" aria-haspopup="menu"><span class="vh">Sort: </span><span>Newest first</span></button>
+<div id="sort-menu" class="menu" popover role="menu" aria-label="Sort">
+<button type="button" role="menuitemradio" aria-checked="true" value="new"><b>Newest first</b><small>When it was merged or closed, or opened if it's still open</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="rank"><b>Best first</b><small>The most useful fixes, judged by how much they save and who feels it</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="gain"><b>Biggest gain</b><small>The largest change in the first figure shown, however small the saving</small></button>
+</div>
 </div>
 <input id="find" type="search" placeholder="Fix or PR number" aria-label="Search fixes" autocomplete="off">
 </div>
 <section>
 <h2>Measured <span id="mn"></span></h2>
-<p class="sub">Newest first, by the date each one was merged or closed, or opened if it's still open. The grey bar is before and the green bar is after, so a shorter green bar is a bigger improvement. Red means it got worse. Best first is a judgement of how much a fix saves and who feels it.</p>
+<p class="sub">The grey bar is before and the green bar is after, so a shorter green bar is a bigger improvement. Red means it got worse.</p>
 <ul id="m" role="list"></ul>
 <p class="none" id="m0" hidden>No measured fixes match.</p>
 </section>
@@ -191,6 +209,7 @@ if(m.k=='count')return `${Math.min(99,Math.round((1-m.a/m.b)*100))}% ${good}`;
 return `${x>=9.95?Math.round(x)+'×':x>=1.095?x.toFixed(1)+'×':((1-m.a/m.b)*100).toFixed(1)+'%'} ${good}`};
 const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const name={merged:'Merged',open:'Open',closed:'Closed'};
+const means={merged:'Added to Simorgh',open:'Still in progress',closed:'Never merged'};
 const state=(r,el='td')=>`<${el} class="state"><span class="st ${r.reverted?'reverted':r.s}"><i class="sq ${r.reverted?'reverted':r.s}"></i>${r.reverted?'Reverted':r.draft?'Open draft':name[r.s]}</span><small>${r.s=='open'?'Since ':r.reverted?'Merged ':''}${date(r.d)}</small></${el}>`;
 const fix=(r,el='td')=>`<${el} class="fix"><a href="${url(r.n)}">${esc(r.t)}</a><small>#${r.n}</small>${r.reverted?`<small>${links(`Reverted by #${r.reverted}`)}</small>`:''}${r.note?`<small>${links(r.note)}</small>`:''}</${el}>`;
 const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b)).toFixed(4)})"></i>${t}`;
@@ -207,7 +226,9 @@ const slug=v=>v.toLowerCase().replaceAll(' ','-');
 const pick=v=>{s=v;btn.forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==v))};
 const from=new URLSearchParams(location.search);
 if(Object.hasOwn(name,from.get('state')))pick(from.get('state'));
-for(const i of ['area','sort']){const o=[...$(i).options].find(o=>o.value&&slug(o.value)==from.get(i));if(o)$(i).value=o.value}
+const items=i=>[...$(i+'-menu').children];
+const choose=(i,o)=>{$(i).value=o.value;$(i).lastElementChild.textContent=o.firstElementChild.textContent;items(i).forEach(x=>x.setAttribute('aria-checked',x==o))};
+for(const i of ['area','sort']){const o=items(i).find(o=>o.value&&slug(o.value)==from.get(i));if(o)choose(i,o)}
 $('find').value=from.get('q')||'';
 const draw=()=>{
 const q=$('find').value.trim().toLowerCase().replace(/^#/,''),a=$('area').value,o=$('sort').value;
@@ -226,7 +247,23 @@ if(s)p.set('state',s);if(a)p.set('area',slug(a));if(o!='new')p.set('sort',o);if(
 try{history.replaceState(null,'',(p.size?'?'+p:location.pathname)+location.hash)}catch{}
 };
 btn.forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.s);draw()}));
-for(const i of ['area','sort'])$(i).addEventListener('change',draw);
+for(const i of ['area','sort']){
+const b=$(i),menu=$(i+'-menu');
+// Opened here rather than by popovertarget alone, so it's placed and focused before it's first painted.
+b.addEventListener('click',e=>{
+e.preventDefault();
+if(!menu.togglePopover())return;
+const r=b.getBoundingClientRect(),w=document.documentElement.clientWidth;
+menu.style.left=`${Math.max(16,Math.min(r.left-18,w-16-menu.offsetWidth))+scrollX}px`;menu.style.top=`${r.bottom+scrollY}px`;
+items(i).find(o=>o.value==b.value).focus({preventScroll:true});
+});
+menu.addEventListener('click',e=>{const o=e.target.closest('button');if(o){choose(i,o);menu.hidePopover();b.focus();draw()}});
+menu.addEventListener('keydown',e=>{
+const l=items(i),n=l.indexOf(document.activeElement),to={ArrowDown:n+1,ArrowUp:n-1,Home:0,End:-1}[e.key];
+if(e.key=='Tab')menu.hidePopover();
+if(to!=null){e.preventDefault();l.at(to%l.length).focus()}
+});
+}
 $('find').addEventListener('input',draw);
 const stamp=checked=>{
 const old=Date.now()-new Date(checked)>3*864e5;
@@ -239,7 +276,7 @@ $('shut').addEventListener('click',()=>about.close());
 about.addEventListener('click',e=>{const b=about.getBoundingClientRect();if(e.target==about&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))about.close()});
 const show=({rows,checked})=>{
 M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m);
-$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${cnt(M,s)} measured</small></div>`).join('');
+$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${means[s]}</small><small>${cnt(M,s)} measured</small></div>`).join('');
 stamp(checked);
 draw();
 document.querySelector('main').classList.remove('wait');
