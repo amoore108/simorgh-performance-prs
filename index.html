@@ -32,8 +32,10 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .tools button{font-size:15px;padding:0 15px;cursor:pointer}
 .tools button span{margin-inline-start:4px;opacity:.7;font-variant-numeric:tabular-nums}
 .tools button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.tools select{padding:0 12px}
-.tools input{padding:0 16px;width:210px;margin-inline-start:auto}
+.states{display:flex;flex-wrap:wrap;gap:8px}
+.picks{flex:1 1 631px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.picks>*{width:100%;margin:0;padding:0 16px}
+.tools select{appearance:none;padding-right:36px;cursor:pointer;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
 .tools input::placeholder{color:var(--muted)}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;font-size:15px}
@@ -68,10 +70,9 @@ section+section{margin-top:56px}
 [hidden]{display:none!important}
 footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
 footer p+p{margin-top:8px}
-@media(max-width:860px){.tools input{margin:0;flex:1 1 180px}}
+@media(max-width:690px){.picks{grid-template-columns:minmax(0,1fr);flex-basis:100%}.states{flex:1 1 100%;gap:6px}.states button{flex:1 1 auto;padding:0 5px;font-size:14px}}
 @media(max-width:960px){.c-m{width:50%}.one{grid-template-columns:minmax(0,1fr) auto}.lab{grid-column:1}.gain{grid-column:2;grid-row:1}.ba{grid-column:1/-1}.bars{max-width:380px;margin-top:4px}}
 @media(max-width:700px){
-.tools select{flex:1 1 40%}.tools input{flex-basis:100%}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 table,tbody{display:block}
 tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
@@ -90,13 +91,17 @@ td{grid-column:1/-1}
 <div class="keys" id="keys"></div>
 </header>
 <div class="tools">
+<div class="states">
 <button type="button" data-s="" aria-pressed="true">All</button>
 <button type="button" data-s="merged" aria-pressed="false">Merged</button>
 <button type="button" data-s="open" aria-pressed="false">Open</button>
 <button type="button" data-s="closed" aria-pressed="false">Closed</button>
+</div>
+<div class="picks">
 <select id="area" aria-label="Area"><option value="">All areas</option><option value="Page performance">Page performance</option><option value="Server performance">Server performance</option><option value="Developer experience">Developer experience</option></select>
 <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rank">Best first</option><option value="gain">Biggest gain</option></select>
 <input id="find" type="search" placeholder="Fix or PR number" aria-label="Search fixes" autocomplete="off">
+</div>
 </div>
 <section>
 <h2>Measured</h2>
