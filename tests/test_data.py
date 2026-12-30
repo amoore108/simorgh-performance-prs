@@ -45,7 +45,7 @@ class Data(unittest.TestCase):
     def test_review(self):
         for item in DATA['review']:
             self.assertIs(type(item['n']), int)
-            self.assertIn(item['why'], ('new', 'title', 'figures', 'revert'))
+            self.assertIn(item['why'], ('new', 'figures', 'revert'))
 
 
 if __name__ == '__main__':

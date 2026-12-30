@@ -1,4 +1,4 @@
-"""Brings data.json up to date with bbc/simorgh, and finds new pull requests to consider.
+"""Brings data.json up to date with bbc/simorgh, and collects new pull requests to consider.
 
 Run daily by .github/workflows/update.yml. It changes the state of pull requests already on the list,
 but never adds one: anything that needs reading goes in `review`, for the task described in REVIEW.md.
@@ -14,18 +14,6 @@ import urllib.request
 API = 'https://api.github.com/repos/'
 SOURCE = 'bbc/simorgh'
 
-TITLE = re.compile(
-    r'\bperf\b|performance|faster|speed|slow|latency|smaller|savings?\b|\bcach(?:e|es|ing)\b|\blazy|\bdefer'
-    r'|preload|prefetch|preconnect|bundle|code.?split|tree.?shak|payload|memory|\bcpu\b|\blcp\b|\btbt\b|\bttfb\b|\bfcp\b'
-    r'|\binp\b|web vitals|lighthouse|turbopack|compress|parallel|optimi[sz](?!ely)|dedup|minif|\blru\b|\bisr\b'
-    r'|\breduc\w+ .*(?:size|time|request|weight|repeat|render|js|css)', re.I)
-_NUMBER = r'~?\d[\d,.]*\s?'
-_UNIT = r'(?:ms|milliseconds?|secs?|seconds?|mins?|minutes?|kb|kib|mb|mib|bytes|s\b|m\b|%)'
-FIGURES = re.compile(
-    rf'{_NUMBER}{_UNIT}\W{{0,6}}(?:→|->|=>|⇒|➡️?|-->|to)\W{{0,6}}{_NUMBER}{_UNIT}'
-    r'|\|\s*before\s*\|[^\n]*after'
-    r'|(?:reduc|sav|faster|smaller|quicker|decreas)\w*[^\n]{0,60}\d[\d.,]*\s?(?:ms|kb|kib|mb|%|seconds?|minutes?)\b'
-    r'|\b(?:lcp|tbt|ttfb|fcp)\b[^\n]{0,60}\d', re.I)
 # GitHub writes this when someone presses its Revert button.
 REVERTS = re.compile(r'^\s*Reverts (?:bbc/simorgh)?#(\d+)', re.M)
 MENTIONS = re.compile(r'(?:bbc/simorgh/pull/|#)(\d+)')
@@ -100,15 +88,6 @@ def update_reverts(rows, pulls, since):
     return unsure
 
 
-def candidates(data, rows, pulls):
-    return [
-        pull for number, pull in sorted(pulls.items())
-        if number > data['after'] and number not in rows and number not in data['suggested']
-        and by_person(pull)
-        and (TITLE.search(pull['title']) or FIGURES.search(text(pull)))
-    ]
-
-
 def dump(data):
     """One pull request per line, so a change to one is a one-line diff."""
     def line(value):
@@ -133,18 +112,10 @@ def update(data, pulls, now):
                 queue(data, number, 'figures')
     for pull, listed in update_reverts(rows, pulls, data['checked']):
         queue(data, pull['number'], 'revert', of=listed)
-    new = [pull['number'] for pull in candidates(data, rows, pulls)]
-    # One whose title was waiting may have gained figures since.
-    data['review'] = [item for item in data['review'] if item['why'] != 'title' or item['n'] not in new]
-    for number in new:
-        queue(data, number, 'new')
-    # The word list misses some, so every other new title gets read too. `titles` is the last one passed on.
     for number, pull in sorted(pulls.items()):
-        if number > data['titles'] and number not in rows and number not in new and by_person(pull):
-            queue(data, number, 'title', title=pull['title'])
-    data['titles'] = max([data['titles'], *pulls])
-    # Once it's on the list, there's no need to remember it was suggested.
-    data['suggested'] = [n for n in data['suggested'] if n not in rows] + new
+        if number > data['last'] and number not in rows and by_person(pull):
+            queue(data, number, 'new')
+    data['last'] = max([data['last'], *pulls])
     data['checked'] = now
 
 
@@ -163,7 +134,7 @@ def save_for_review(data, folder='review'):
     folder = pathlib.Path(folder)
     folder.mkdir(exist_ok=True)
     waiting = {item['n'] for item in data['review']}
-    only_title = {item['n'] for item in data['review'] if item['why'] == 'title'}
+    reverts = {item['n'] for item in data['review'] if item['why'] == 'revert'}
     for old in folder.glob('*.json'):
         if int(old.stem) not in waiting:
             old.unlink()
@@ -174,7 +145,9 @@ def save_for_review(data, folder='review'):
         details['body'] = text(pull)
         details['comments'] = [c['body'] for c in comments if c['user'] and c['user']['type'] != 'Bot']
         details['files'] = [
-            {'name': f['filename'], 'added': f['additions'], 'removed': f['deletions'], 'patch': '' if number in only_title else f.get('patch', '')[:4000]}
+            {'name': f['filename'], 'added': f['additions'], 'removed': f['deletions'],
+             # Only a possible revert needs its changes compared.
+             **({'patch': f.get('patch', '')[:4000]} if number in reverts else {})}
             for f in everything(f'{SOURCE}/pulls/{number}/files')[:60]]
         (folder / f'{number}.json').write_text(json.dumps(details, ensure_ascii=False, indent=1) + '\n')
 

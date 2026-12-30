@@ -20,8 +20,8 @@ def row(number, state='merged', draft=False, **more):
     return {'n': number, 's': state, 'd': '2026-12-20T00:00:00Z', 'draft': draft, **more}
 
 
-def run(rows, *pulls, suggested=()):
-    data = {'checked': THEN, 'after': 100, 'titles': 100, 'suggested': list(suggested), 'review': [], 'rows': rows}
+def run(rows, *pulls):
+    data = {'checked': THEN, 'last': 100, 'review': [], 'rows': rows}
     update.update(data, {p['number']: p for p in pulls}, NOW)
     new = [i['n'] for i in data['review'] if i['why'] == 'new']
     return data, new, [(i['n'], i['of']) for i in data['review'] if i['why'] == 'revert']
@@ -65,17 +65,14 @@ class Reverts(unittest.TestCase):
         self.assertEqual(unsure, [(50, [1])])
 
 
-class Candidates(unittest.TestCase):
-    def test_finds_by_title_or_figures(self):
-        _, new, _ = run([], pull(101, 'Cache the menu'), pull(102, body='Build went from 90s to 40s'),
-                        pull(103, 'Fix a typo'), pull(104, 'Remove Optimizely'), pull(105, 'Tidy', '<!-- LCP 5 -->'))
-        self.assertEqual(new, [101, 102])
-
-    def test_skips_bots_listed_suggested_and_old(self):
-        data, new, _ = run([row(101)], pull(99, 'Cache'), pull(101, 'Cache'), pull(102, 'Cache'),
-                           pull(103, 'Bump lru-cache', kind='Bot'), pull(104, 'Cache'), suggested=[101, 102])
-        self.assertEqual(new, [104])
-        self.assertEqual(data['suggested'], [102, 104])
+class New(unittest.TestCase):
+    def test_collects_each_new_one_once(self):
+        data, new, _ = run([row(103)], pull(99), pull(101), pull(102, kind='Bot'), pull(103), pull(104))
+        self.assertEqual(new, [101, 104])
+        self.assertEqual(data['last'], 104)
+        data['review'] = []
+        update.update(data, {101: pull(101)}, NOW)
+        self.assertEqual(data['review'], [])
 
     def test_merged_without_figures_is_read_again_once(self):
         merged = '2027-01-01T10:00:00Z'
@@ -84,26 +81,6 @@ class Candidates(unittest.TestCase):
         self.assertEqual(data['review'], [{'n': 1, 'why': 'figures'}])
         update.update(data, {1: pull(1, merged=merged)}, NOW)
         self.assertEqual(len(data['review']), 1)
-
-
-class Titles(unittest.TestCase):
-    def test_passes_on_every_other_new_title_once(self):
-        data, new, _ = run([row(104)], pull(99, 'Old'), pull(101, 'Smaller tidy'), pull(102, 'Tidy up'),
-                           pull(103, 'Bump x', kind='Bot'), pull(104, 'Listed'))
-        self.assertEqual(new, [101])
-        self.assertEqual(data['review'][1:], [{'n': 102, 'why': 'title', 'title': 'Tidy up'}])
-        self.assertEqual(data['titles'], 104)
-        data['review'] = []
-        update.update(data, {102: pull(102, 'Tidy up')}, NOW)
-        self.assertEqual(data['review'], [])
-        # Figures added later still get it read properly.
-        update.update(data, {102: pull(102, 'Tidy up', 'Build went from 90s to 40s')}, NOW)
-        self.assertEqual(data['review'], [{'n': 102, 'why': 'new'}])
-
-    def test_figures_replace_a_waiting_title(self):
-        data, _, _ = run([], pull(102, 'Tidy up'))
-        update.update(data, {102: pull(102, 'Tidy up', 'Build went from 90s to 40s')}, NOW)
-        self.assertEqual(data['review'], [{'n': 102, 'why': 'new'}])
 
 
 class File(unittest.TestCase):

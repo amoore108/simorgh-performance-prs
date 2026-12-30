@@ -16,11 +16,11 @@ The filters, sort order and search are kept in the URL, so you can copy it to sh
 
 - updates pull requests on the list that have been merged, closed, reopened or taken out of draft
 - marks merged ones as reverted when the revert was made with GitHub's Revert button
-- puts new pull requests that look performance related, the titles of all the other new ones, and any other possible reverts, in the `review` list in `data.json`, leaving out bots
+- puts every new pull request, apart from ones by bots, and any other possible reverts, in the `review` list in `data.json`
 
 A Claude scheduled task then reads the ones in `review`, adds those that belong and pushes to `main`. [REVIEW.md](REVIEW.md) has the rules it follows, so change that file to change what gets on the list. The page shows when the last check was, and says so if it was over three days ago.
 
-To run it by hand, run the "Daily update" workflow. `python3 update.py --dry-run` prints what it would suggest without changing anything, and needs a `GITHUB_TOKEN`. `tests/` runs before each update.
+To run it by hand, run the "Daily update" workflow. `python3 update.py --dry-run` prints what it would collect without changing anything, and needs a `GITHUB_TOKEN`. `tests/` runs before each update.
 
 Each pull request is one line in `data.json`:
 
