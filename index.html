@@ -269,6 +269,12 @@ $('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i
 };
 const btn=[...document.querySelectorAll('[data-s]')];
 let s='';
+const slug=v=>v.toLowerCase().replaceAll(' ','-');
+const pick=v=>{s=v;btn.forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==v))};
+const from=new URLSearchParams(location.search);
+if(Object.hasOwn(name,from.get('state')))pick(from.get('state'));
+for(const i of ['area','sort']){const o=[...$(i).options].find(o=>o.value&&slug(o.value)==from.get(i));if(o)$(i).value=o.value}
+$('find').value=from.get('q')||'';
 const draw=()=>{
 const q=$('find').value.trim().toLowerCase().replace(/^#/,''),a=$('area').value,o=$('sort').value;
 const ok=r=>(!s||r.s==s)&&(!a||r.area==a)&&(!q||`${r.n} ${r.t} ${r.pr} ${(r.m||[]).map(m=>m.l+' '+m.c).join(' ')} ${r.note}`.toLowerCase().includes(q));
@@ -278,8 +284,11 @@ if(o=='new')m.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
 u.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
 $('m').innerHTML=m.map(mrow).join('');$('u').innerHTML=u.map(urow).join('');
 for(const [k,l] of [['m',m],['u',u]]){$(k+'n').textContent=l.length;$(k).parentElement.hidden=!l.length;$(k+'0').hidden=!!l.length}
+const p=new URLSearchParams();
+if(s)p.set('state',s);if(a)p.set('area',slug(a));if(o!='new')p.set('sort',o);if($('find').value.trim())p.set('q',$('find').value.trim());
+try{history.replaceState(null,'',(p.size?'?'+p:location.pathname)+location.hash)}catch{}
 };
-btn.forEach(b=>b.addEventListener('click',()=>{s=b.dataset.s;btn.forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}));
+btn.forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.s);draw()}));
 for(const i of ['area','sort'])$(i).addEventListener('change',draw);
 $('find').addEventListener('input',draw);
 summary();draw();

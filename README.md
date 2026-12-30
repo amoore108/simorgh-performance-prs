@@ -4,6 +4,10 @@ A one-page list of performance pull requests in [bbc/simorgh](https://github.com
 
 It's a single static file with no build step. Open `index.html` in a browser to view it.
 
+## Sharing a view
+
+The filters, sort order and search are kept in the URL, so you can copy it to share what you're looking at. For example, `?state=merged&area=developer-experience&sort=gain`.
+
 ## Updating it
 
 The list is a snapshot from 30 December 2026 and doesn't pick up new pull requests. When the page loads, it asks GitHub whether the open ones have been merged or closed, and shows the answer. If GitHub can't be reached, it shows the state saved in the file.
