@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simorgh performance fixes</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Performance pull requests in bbc/simorgh, with before and after figures and whether each one was merged.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--accent:light-dark(#1f9254,#3fb950);--accent-text:light-dark(#197a46,#3fb950);--amber:light-dark(#b8860b,#d29922);--amber-text:light-dark(#8a6100,#d9a53a);--red-text:light-dark(#b3372b,#f0806f);--bg:light-dark(#fff,#0b0b0b);--fg:light-dark(#141413,#f5f5f3);--muted:light-dark(#5f5e5a,#a3a29d);--line:light-dark(#dddcd7,#30302e);--track:color-mix(in srgb,var(--fg) 13%,var(--bg))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1200px;margin:auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,32px)}
+h1{font-size:clamp(28px,4.4vw,42px);line-height:1.1;font-weight:500;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;font-weight:500;margin:0}
+p{margin:0}
+.sub{color:var(--muted);max-width:68ch}
+.lead{font-size:17px;color:var(--muted);max-width:68ch;text-wrap:pretty}
+.lead b,.sub b{font-weight:500;color:var(--fg)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0 36px}
+.keys b{display:block;font-size:clamp(34px,6vw,56px);line-height:1;font-weight:500}
+.keys span{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:15px;line-height:1.3}
+.keys small{display:block;margin-top:4px;font-size:13px;line-height:1.3;color:var(--muted)}
+i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
+.sq.merged{background:var(--accent)}.sq.open{border:2px solid var(--amber)}.sq.closed{background:color-mix(in srgb,var(--fg) 30%,var(--bg))}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.tools button,.tools select,.tools input{font:inherit;font-size:16px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.tools button{font-size:15px;padding:0 15px;cursor:pointer}
+.tools button span{margin-inline-start:4px;opacity:.7;font-variant-numeric:tabular-nums}
+.tools button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tools select{padding:0 12px}
+.tools input{padding:0 16px;width:210px;margin-inline-start:auto}
+.tools input::placeholder{color:var(--muted)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;font-size:15px}
+th{text-align:start;font-weight:500;font-size:13px;color:var(--muted);padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+td:last-child,th:last-child{padding-right:0}
+td a{color:inherit;font-size:16px;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+td a:hover{text-decoration-color:currentColor}
+td small{display:block;font-size:14px;color:var(--muted);margin-top:2px;text-wrap:pretty}
+.num{font-variant-numeric:tabular-nums}
+.one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px) 104px;gap:4px 16px;align-items:start}
+.one+.one,details .one{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.lab{font-weight:500}.lab small{font-weight:400;margin:0}
+.ba{color:var(--muted)}.ba b{color:var(--fg);font-weight:500}.ba span,.ba b{white-space:nowrap}
+.bars{display:grid;gap:4px;--v:92px}
+.bars>span{display:flex;align-items:center;gap:8px;line-height:18px;font-size:14px}
+.bars i{flex:none;height:12px;min-width:3px;border-radius:3px;background:var(--accent)}
+.bars>span:first-child i{background:color-mix(in srgb,var(--fg) 26%,var(--bg))}
+.worse .bars>span:last-child i{background:var(--red-text)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gain{font-weight:500}.worse .gain{color:var(--red-text)}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:14px;color:var(--muted);padding:8px 0;list-style:none;display:inline-block;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--fg)}
+details[open] .more,details:not([open]) .less{display:none}
+.st{display:flex;gap:7px;align-items:center;font-weight:500}
+.st.merged{color:var(--accent-text)}.st.open{color:var(--amber-text)}.st.closed{color:var(--muted)}
+.c-m{width:56%}.c-s{width:124px}
+section+section{margin-top:56px}
+.none{padding:20px 0;color:var(--muted)}
+[hidden]{display:none!important}
+footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
+footer p+p{margin-top:8px}
+@media(max-width:860px){.tools input{margin:0;flex:1 1 180px}}
+@media(max-width:960px){.c-m{width:50%}.one{grid-template-columns:minmax(0,1fr) auto}.lab{grid-column:1}.gain{grid-column:2;grid-row:1}.ba{grid-column:1/-1}.bars{max-width:380px;margin-top:4px}}
+@media(max-width:700px){
+.tools select{flex:1 1 40%}.tools input{flex-basis:100%}
+thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table,tbody{display:block}
+tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+td{border:0;padding:0;display:block}
+td{grid-column:1/-1}
+.state{display:flex;gap:10px;align-items:baseline}.state small{margin:0}
+.meas{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 id="head">Simorgh performance fixes</h1>
+<p class="lead" id="lead"></p>
+<div class="keys" id="keys"></div>
+</header>
+<div class="tools">
+<button type="button" data-s="" aria-pressed="true">All</button>
+<button type="button" data-s="merged" aria-pressed="false">Merged</button>
+<button type="button" data-s="open" aria-pressed="false">Open</button>
+<button type="button" data-s="closed" aria-pressed="false">Closed</button>
+<select id="area" aria-label="Who benefits"><option value="">Everyone</option><option value="Readers">Readers</option><option value="Server">Server</option><option value="Engineers">Engineers</option></select>
+<select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="rank">Best first</option><option value="gain">Biggest gain</option></select>
+<input id="find" type="search" placeholder="Fix or PR number" aria-label="Search fixes" autocomplete="off">
+</div>
+<section>
+<h2>Measured</h2>
+<p class="sub">Newest first, by the date each one was merged or closed, or opened if it's still open. The grey bar is before and the green bar is after, so a shorter green bar is a bigger improvement. Red means it got worse. Best first is a judgement of how much a fix saves and who feels it.</p>
+<table><thead><tr><th>Fix</th><th class="c-m">What was measured, before and after</th><th class="c-s">State</th></tr></thead><tbody id="m"></tbody></table>
+<p class="none" id="m0" hidden>No measured fixes match.</p>
+</section>
+<section>
+<h2>No before and after given</h2>
+<p class="sub">These also set out to improve performance, but the pull request doesn't give both figures. Newest first.</p>
+<table><thead><tr><th>Fix</th><th class="c-s">State</th></tr></thead><tbody id="u"></tbody></table>
+<p class="none" id="u0" hidden>Nothing here matches.</p>
+</section>
+<footer class="sub">
+<p>Taken from all 11,444 pull requests in bbc/simorgh on 30 December 2026. The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.</p>
+<p>Left out: routine dependency updates, Lighthouse and logging configuration, experiment tracking, and small or repeated attempts at the same change.</p>
+</footer>
+</main>
+<script>
+{
+const rows=[
+{"n": 646, "area": "Readers", "t": "JavaScript is compressed before it's sent", "m": [{"l": "JavaScript download with Brotli", "c": "Four client bundles together", "b": 406, "a": 108.1, "k": "size", "bl": "406 kB", "al": "108.1 kB"}, {"l": "JavaScript download with gzip", "c": "The same four bundles", "b": 406, "a": 128.4, "k": "size", "bl": "406 kB", "al": "128.4 kB"}], "note": "From a table in the PR's comments.", "s": "merged", "d": "2018-09-19T10:38:05Z", "pr": "Add gzip+brotli and increase perf to 97/100 in lighthouse", "draft": false},
+{"n": 14674, "area": "Readers", "t": "Most Read pages stop loading a crypto polyfill", "m": [{"l": "JavaScript on the home page", "c": "/pidgin, uncompressed", "b": 1767.5, "a": 1346, "k": "size", "bl": "1,768 KB", "al": "1,346 KB"}, {"l": "JavaScript on the Most Read page", "c": "/pidgin/popular/read, uncompressed", "b": 1774.9, "a": 1353.5, "k": "size", "bl": "1,775 KB", "al": "1,354 KB"}], "note": "", "s": "merged", "d": "2026-11-18T09:33:13Z", "pr": "perf: Exclude crypto-browserify polyfill from the client bundle", "draft": false},
+{"n": 10485, "area": "Readers", "t": "Main image appears sooner on slow connections", "m": [{"l": "Main image load time", "c": "Slow 3G, on localhost", "b": 13, "a": 6, "k": "time", "bl": ">13 s", "al": "6 s"}, {"l": "Lighthouse score", "c": "On localhost", "b": 50, "a": 70, "k": "score", "bl": "~50", "al": ">70"}], "note": "", "s": "merged", "d": "2023-01-05T09:47:27Z", "pr": "ENH: reorder scripts and remove modulepreload ", "draft": false},
+{"n": 7752, "area": "Readers", "t": "Very long articles render without stalling", "m": [{"l": "Page render time", "c": "A very long Persian timeline article", "b": 6, "a": 2, "k": "time", "bl": "6 s", "al": "\u003c2 s"}, {"l": "Preparing the article's data", "c": "Same page, from profiler results", "b": 6229.7, "a": 186.2, "k": "time", "bl": "6,230 ms", "al": "186.2 ms"}], "note": "Measured on the author's machine.", "s": "merged", "d": "2020-09-08T10:14:52Z", "pr": "Improve Render Speed for CPS Assets", "draft": false},
+{"n": 14585, "area": "Readers", "t": "AMP and Lite pages drop CSS they don't use", "m": [{"l": "Page stylesheet size", "c": "A Russian AMP article", "b": 74.568, "a": 56.656, "k": "size", "bl": "74.6 kB", "al": "56.7 kB"}], "note": "The article failed AMP validation before and passes after.", "s": "merged", "d": "2026-11-03T11:22:25Z", "pr": "Reduce AMP and Lite CSS by pruning unused CSS module rules", "draft": false},
+{"n": 10110, "area": "Readers", "t": "Bundles shrink again after the Psammead migration", "m": [{"l": "Largest page bundle", "c": "JavaScript", "b": 1300, "a": 1090, "k": "size", "bl": "~1,300 kB", "al": "~1,090 kB"}], "note": "Both figures are in #10070, the migration PR this fed into.", "s": "merged", "d": "2022-05-30T10:43:51Z", "pr": "Fix Webpack Bundle Size for Psammead Migration [WSTEAMA-51]", "draft": false},
+{"n": 14770, "area": "Server", "t": "AMP and Lite responses skip repeated CSS work", "m": [{"l": "Response time, Mundo article", "c": "Lite, median", "b": 64.0, "a": 55.1, "k": "time", "bl": "64 ms", "al": "55.1 ms"}, {"l": "Response time, Mundo article", "c": "AMP, median", "b": 62.2, "a": 53.5, "k": "time", "bl": "62.2 ms", "al": "53.5 ms"}, {"l": "Response time, Hindi home page", "c": "Lite, median", "b": 75.5, "a": 64.4, "k": "time", "bl": "75.5 ms", "al": "64.4 ms"}, {"l": "Response time, Mundo home page", "c": "Lite, median", "b": 66.4, "a": 57.3, "k": "time", "bl": "66.4 ms", "al": "57.3 ms"}, {"l": "Response time, Pidgin article", "c": "Lite, median", "b": 60.7, "a": 52.2, "k": "time", "bl": "60.7 ms", "al": "52.2 ms"}, {"l": "Response time, Pidgin article", "c": "AMP, median", "b": 58.9, "a": 50.3, "k": "time", "bl": "58.9 ms", "al": "50.3 ms"}, {"l": "Response time, Arabic article", "c": "Lite, median", "b": 64.9, "a": 55.9, "k": "time", "bl": "64.9 ms", "al": "55.9 ms"}, {"l": "Response time, Arabic article", "c": "AMP, median", "b": 61.1, "a": 52.5, "k": "time", "bl": "61.1 ms", "al": "52.5 ms"}, {"l": "Response time, Hindi article", "c": "Lite, median", "b": 65.3, "a": 56.4, "k": "time", "bl": "65.3 ms", "al": "56.4 ms"}, {"l": "Response time, Hindi article", "c": "AMP, median", "b": 61.6, "a": 53.2, "k": "time", "bl": "61.6 ms", "al": "53.2 ms"}], "note": "13–16% faster across the ten pages tested.", "s": "merged", "d": "2026-12-09T09:35:58Z", "pr": "perf: Reduce AMP/Lite inline CSS processing in `_document`", "draft": false},
+{"n": 14634, "area": "Server", "t": "Lite links are rewritten in one pass", "m": [{"l": "Link rewriting, home pages", "c": "Lite, average of 7 pages", "b": 4.45, "a": 0.2, "k": "time", "bl": "4.45 ms", "al": "0.20 ms"}, {"l": "Link rewriting, articles", "c": "Lite, average of 7 pages", "b": 2.15, "a": 0.13, "k": "time", "bl": "2.15 ms", "al": "0.13 ms"}, {"l": "Link rewriting, articles", "c": "App, average of 7 pages", "b": 0.17, "a": 0.1, "k": "time", "bl": "0.17 ms", "al": "0.10 ms"}], "note": "Takes about 4 ms off each response.", "s": "merged", "d": "2026-11-10T17:04:06Z", "pr": "perf(lite, app): Rewrite `.lite` and `.app` anchor tag transform", "draft": false},
+{"n": 14675, "area": "Server", "t": "The Lambda package is half the size", "m": [{"l": "Lambda package, zipped", "c": "What gets deployed", "b": 41.2, "a": 21.4, "k": "size", "bl": "41.2 MB", "al": "21.4 MB"}, {"l": "Lambda package, unzipped", "c": "", "b": 127.8, "a": 67.5, "k": "size", "bl": "127.8 MB", "al": "67.5 MB"}, {"l": "Files in the package", "c": "", "b": 6098, "a": 4281, "k": "count", "bl": "6,098", "al": "4,281"}], "note": "Should shorten cold starts, which the PR didn't time.", "s": "merged", "d": "2026-11-18T11:53:11Z", "pr": "perf: Exclude build tooling from Next.js bundle", "draft": false},
+{"n": 13176, "area": "Server", "t": "Social share images are compressed", "m": [{"l": "Social share image size", "c": "One Hindi page", "b": 900, "a": 64, "k": "size", "bl": "~900 KB", "al": "~64 KB"}], "note": "", "s": "merged", "d": "2025-09-15T15:49:04Z", "pr": "NOTICKET - `/og/` api image compression", "draft": false},
+{"n": 14696, "area": "Readers", "t": "Temporal polyfill leaves the shared bundle", "m": [{"l": "Shared app JavaScript", "c": "The _app chunk every page loads, uncompressed", "b": 756.527, "a": 702.174, "k": "size", "bl": "757 kB", "al": "702 kB"}], "note": "", "s": "merged", "d": "2026-12-10T13:04:17Z", "pr": "Reduce shared client bundle size", "draft": false},
+{"n": 14234, "area": "Readers", "t": "AMP pages drop unused theme variables", "m": [{"l": "Inline CSS size", "c": "An AMP article", "b": 61.822, "a": 57.252, "k": "size", "bl": "61.8 kB", "al": "57.3 kB"}], "note": "", "s": "merged", "d": "2026-09-30T09:51:25Z", "pr": "ENH: tree-shake unused AMP CSS custom properties + trim @font-face to woff2", "draft": false},
+{"n": 9255, "area": "Readers", "t": "Webpack 5 trims the page bundles", "m": [{"l": "Average page bundle", "c": "JavaScript", "b": 780, "a": 765, "k": "size", "bl": "780 kB", "al": "765 kB"}, {"l": "Largest page bundle", "c": "JavaScript", "b": 879, "a": 856, "k": "size", "bl": "879 kB", "al": "856 kB"}, {"l": "Largest service bundle", "c": "JavaScript for one language service", "b": 28, "a": 49, "k": "size", "bl": "28 kB", "al": "49 kB"}], "note": "", "s": "merged", "d": "2021-08-04T09:21:30Z", "pr": "Webpack v5", "draft": false},
+{"n": 13588, "area": "Readers", "t": "Hero images get priority and code is minified twice", "m": [{"l": "Largest bundle size allowed", "c": "The limit checked in CI", "b": 1312, "a": 1295, "k": "size", "bl": "1,312 kB", "al": "1,295 kB"}], "note": "The effect on image loading wasn't measured.", "s": "merged", "d": "2026-01-20T18:16:00Z", "pr": "WS-394 - improve performance", "draft": false},
+{"n": 14867, "area": "Server", "t": "AMP and Lite reuse parsed stylesheets", "m": [{"l": "Reading the page's CSS", "c": "Parsing 53 kB of styles, microbenchmark", "b": 0.563, "a": 0.258, "k": "time", "bl": "0.56 ms", "al": "0.26 ms"}], "note": "", "s": "merged", "d": "2026-12-21T12:45:56Z", "pr": "perf: Index dynamic CSS chunks for AMP/Lite", "draft": false},
+{"n": 14588, "area": "Readers", "t": "Ramda removed from saved-article checks", "m": [{"l": "Code for comparing saved articles", "c": "Minified, that code path only", "b": 6328, "a": 91, "k": "size", "bl": "6,328 bytes", "al": "91 bytes"}], "note": "A big ratio, but only 6 kB in practice.", "s": "merged", "d": "2026-11-03T07:55:47Z", "pr": "Remove Ramda from UAS metadata comparison", "draft": false},
+{"n": 12915, "area": "Engineers", "t": "Unit tests run in half the time", "m": [{"l": "Unit test time", "c": "CI job", "b": 12, "a": 6, "k": "time", "bl": "12 min", "al": "6 min"}], "note": "A later comment on the PR puts the job at 7 minutes.", "s": "merged", "d": "2025-06-20T10:02:50Z", "pr": "⚡ Speed up unit tests by 50% ⚡ ", "draft": false},
+{"n": 14543, "area": "Engineers", "t": "Repeat lint runs only check changed files", "m": [{"l": "Repeat lint time", "c": "Second local run of yarn test:lint", "b": 31.89, "a": 2.47, "k": "time", "bl": "31.9 s", "al": "2.5 s"}], "note": "First runs take as long as before.", "s": "merged", "d": "2026-10-26T14:31:06Z", "pr": "Speed up repeat repository linting with content caching", "draft": false},
+{"n": 14181, "area": "Engineers", "t": "Page tests are spread over three runners", "m": [{"l": "Page test wait", "c": "Cypress on a PR, estimated", "b": 611, "a": 232, "k": "time", "bl": "10 min 11 s", "al": "3 min 52 s"}], "note": "The after figure is the PR's estimate, not a timed run.", "s": "merged", "d": "2026-07-07T09:07:45Z", "pr": "Groups page type cypress tests to reduce Github Action wait times", "draft": false},
+{"n": 3058, "area": "Engineers", "t": "Puppeteer tests share one Chrome", "m": [{"l": "Bundle test run time", "c": "Puppeteer", "b": 404.179, "a": 140.255, "k": "time", "bl": "404 s", "al": "140.3 s"}, {"l": "Chrome launches", "c": "Per test run", "b": 238, "a": 1, "k": "count", "bl": "238", "al": "1"}, {"l": "Pages requested", "c": "Per test run", "b": 238, "a": 119, "k": "count", "bl": "238", "al": "119"}], "note": "", "s": "merged", "d": "2019-08-12T18:17:13Z", "pr": "Speed up puppeteer and make it less flakey hopefully", "draft": false},
+{"n": 12626, "area": "Engineers", "t": "Cypress suites run side by side", "m": [{"l": "Whole end-to-end job", "c": "Cypress in CI", "b": 816, "a": 631, "k": "time", "bl": "13 min 36 s", "al": "10 min 31 s"}, {"l": "Main Simorgh end-to-end tests", "c": "Part of the same job", "b": 684, "a": 495, "k": "time", "bl": "11 min 24 s", "al": "8 min 15 s"}], "note": "", "s": "merged", "d": "2025-04-09T15:35:11Z", "pr": "⚡  Speed up cypress test runs ⚡ ", "draft": false},
+{"n": 14616, "area": "Engineers", "t": "On-demand audio tests cover fewer lookalike pages", "m": [{"l": "Cypress tests, test environment", "c": "Number of tests", "b": 353, "a": 119, "k": "count", "bl": "353", "al": "119"}, {"l": "Cypress tests, live environment", "c": "Number of tests", "b": 407, "a": 125, "k": "count", "bl": "407", "al": "125"}, {"l": "Cypress tests, local", "c": "Number of tests", "b": 76, "a": 49, "k": "count", "bl": "76", "al": "49"}, {"l": "Playwright tests", "c": "Number of tests", "b": 429, "a": 132, "k": "count", "bl": "429", "al": "132"}], "note": "Counted from the spec. Run time wasn't measured.", "s": "merged", "d": "2026-11-05T12:46:27Z", "pr": "Reduce on-demand audio Cypress and Playwright test matrices", "draft": false},
+{"n": 9807, "area": "Readers", "t": "AMP stops downloading a placeholder image", "m": [{"l": "Page weight", "c": "AMP page", "b": 69.9, "a": 81.3, "k": "size", "bl": "69.9 kB", "al": "81.3 kB"}], "note": "Removes an image request, but the PR records a heavier page.", "s": "merged", "d": "2022-01-24T15:09:58Z", "pr": "Remove downloaded placeholder image", "draft": false},
+{"n": 14858, "area": "Engineers", "t": "Switch the Next.js app to Turbopack", "m": [{"l": "Production build time", "c": "Clean build, midpoint of the range", "b": 35.5, "a": 17, "k": "time", "bl": "35–36 s", "al": "16–18 s"}, {"l": "First paint", "c": "Pidgin article, slowed-down Chrome", "b": 560, "a": 416, "k": "time", "bl": "560 ms", "al": "416 ms"}, {"l": "Total blocking time", "c": "Pidgin article, slowed-down Chrome", "b": 137, "a": 176, "k": "time", "bl": "137 ms", "al": "176 ms"}, {"l": "Production build time", "c": "Cached build, midpoint of the range", "b": 19.5, "a": 5.5, "k": "time", "bl": "19–20 s", "al": "5–6 s"}, {"l": "CI build time", "c": "Unit test, AMP and Lighthouse jobs", "b": 62, "a": 37, "k": "time", "bl": "62 s", "al": "37 s"}, {"l": "CI integration tests", "c": "Including their build", "b": 140, "a": 90, "k": "time", "bl": "140 s", "al": "90 s"}, {"l": "First article load in dev", "c": "Cold start, midpoint of the range", "b": 24, "a": 7.5, "k": "time", "bl": "24 s", "al": "6–9 s"}, {"l": "Style change showing in dev", "c": "Midpoint of the range", "b": 2950, "a": 180, "k": "time", "bl": "2.5–3.4 s", "al": "70–290 ms"}, {"l": "Component change showing in dev", "c": "Midpoint of the range", "b": 3550, "a": 70, "k": "time", "bl": "2.5–4.6 s", "al": "50–90 ms"}, {"l": "First paint", "c": "News article with embeds", "b": 728, "a": 448, "k": "time", "bl": "728 ms", "al": "448 ms"}, {"l": "Total blocking time", "c": "News article with embeds", "b": 248, "a": 288, "k": "time", "bl": "248 ms", "al": "288 ms"}, {"l": "Largest paint", "c": "Pidgin home page", "b": 1760, "a": 1848, "k": "time", "bl": "1,760 ms", "al": "1,848 ms"}, {"l": "Peak build memory", "c": "Clean build", "b": 3, "a": 4, "k": "mem", "bl": "~3 GB", "al": "~4 GB"}], "note": "Tested locally only so far.", "s": "open", "d": "2026-12-17T18:56:13Z", "pr": "perf: Switch the Next.js app to Turbopack", "draft": true},
+{"n": 14476, "area": "Readers", "t": "Live pages load the header player on demand", "m": [{"l": "Total blocking time", "c": "Mundo live page with header media", "b": 178, "a": 69, "k": "time", "bl": "178 ms", "al": "69 ms"}, {"l": "JavaScript transferred", "c": "Same page", "b": 908, "a": 539, "k": "size", "bl": "908 KB", "al": "539 KB"}, {"l": "Network requests", "c": "Same page", "b": 64, "a": 56, "k": "count", "bl": "64", "al": "56"}, {"l": "Lighthouse performance score", "c": "Same page", "b": 90, "a": 93, "k": "score", "bl": "90", "al": "93"}], "note": "Closed as a draft.", "s": "closed", "d": "2026-12-02T07:54:53Z", "pr": "perf: Defer live header player loading and limit image prioritisation", "draft": false},
+{"n": 14637, "area": "Server", "t": "Page data is fetched alongside config", "m": [{"l": "Response time, navigation failing", "c": "Median, page data taking 150 ms", "b": 385, "a": 216, "k": "time", "bl": "385 ms", "al": "216 ms"}, {"l": "Response time, navigation failing", "c": "Slowest 1%", "b": 410, "a": 234, "k": "time", "bl": "410 ms", "al": "234 ms"}, {"l": "Response time, navigation timing out", "c": "Median", "b": 4240, "a": 4084, "k": "time", "bl": "4,240 ms", "al": "4,084 ms"}, {"l": "Response time, navigation healthy", "c": "Median, which the PR calls no real difference", "b": 222, "a": 227, "k": "time", "bl": "222 ms", "al": "227 ms"}], "note": "Tested against mocked services.", "s": "closed", "d": "2026-11-10T15:45:20Z", "pr": "Fetch request props in parallel with page data", "draft": false},
+{"n": 11168, "area": "Readers", "t": "Webpack picks its own chunk sizes", "m": [{"l": "Page load time", "c": "Slow 3G", "b": 42.37, "a": 36.3, "k": "time", "bl": "42.4 s", "al": "36.3 s"}, {"l": "Total blocking time", "c": "Lighthouse", "b": 800, "a": 250, "k": "time", "bl": "800 ms", "al": "250 ms"}, {"l": "First contentful paint", "c": "Lighthouse", "b": 1.3, "a": 1.9, "k": "time", "bl": "1.3 s", "al": "1.9 s"}, {"l": "Lighthouse performance score", "c": "", "b": 72, "a": 83, "k": "score", "bl": "72", "al": "83"}, {"l": "Largest contentful paint", "c": "Lighthouse", "b": 3.5, "a": 3.7, "k": "time", "bl": "3.5 s", "al": "3.7 s"}, {"l": "Average page bundle", "c": "JavaScript", "b": 958, "a": 939, "k": "size", "bl": "958 kB", "al": "939 kB"}], "note": "Closed as a draft.", "s": "closed", "d": "2023-11-06T16:05:42Z", "pr": "Webpack `minSize` + `maxSize` removal", "draft": false},
+{"n": 10928, "area": "Readers", "t": "Swap React for Preact in Next.js", "m": [{"l": "React framework code", "c": "Minified chunk", "b": 137.02, "a": 23.64, "k": "size", "bl": "137.0 KB", "al": "23.6 KB"}, {"l": "React framework code", "c": "Gzipped chunk", "b": 44.05, "a": 8.67, "k": "size", "bl": "44.0 KB", "al": "8.7 KB"}], "note": "An experiment. Read from the PR's screenshots.", "s": "closed", "d": "2024-07-08T12:28:44Z", "pr": "Preact nextjs", "draft": false},
+{"n": 5843, "area": "Readers", "t": "Load each page type's code separately", "m": [{"l": "Average bundle", "c": "All JavaScript for a page", "b": 726, "a": 566, "k": "size", "bl": "726 kB", "al": "566 kB"}, {"l": "Main bundle", "c": "Loaded on every page", "b": 203, "a": 121, "k": "size", "bl": "203 kB", "al": "121 kB"}, {"l": "Vendor bundle", "c": "Loaded on every page", "b": 506, "a": 376, "k": "size", "bl": "506 kB", "al": "376 kB"}], "note": "The same idea was merged later in #7229.", "s": "closed", "d": "2020-07-17T14:32:08Z", "pr": "dynamically load page types", "draft": false},
+{"n": 14435, "area": "Readers", "t": "Merge repeated media queries in AMP and Lite CSS", "m": [{"l": "Inline CSS, Arabic article", "c": "AMP", "b": 55.44, "a": 49.535, "k": "size", "bl": "55.4 kB", "al": "49.5 kB"}, {"l": "Inline CSS, News article", "c": "AMP", "b": 48.658, "a": 43.401, "k": "size", "bl": "48.7 kB", "al": "43.4 kB"}, {"l": "Inline CSS, Mundo article", "c": "AMP", "b": 42.234, "a": 38.563, "k": "size", "bl": "42.2 kB", "al": "38.6 kB"}, {"l": "Inline CSS, Arabic article", "c": "Lite", "b": 51.987, "a": 46.234, "k": "size", "bl": "52.0 kB", "al": "46.2 kB"}], "note": "Closed because the saving didn't justify the regressions found.", "s": "closed", "d": "2026-10-01T10:45:58Z", "pr": "Merge duplicate media queries in AMP and Lite inline CSS", "draft": false},
+{"n": 12350, "area": "Readers", "t": "Strip Helmet attributes from Lite pages", "m": [{"l": "Page weight, home page", "c": "Gahuza Lite", "b": 124.3, "a": 122.18, "k": "size", "bl": "124.3 kB", "al": "122.2 kB"}, {"l": "Page weight, live page", "c": "Gahuza Lite", "b": 118.9, "a": 117.14, "k": "size", "bl": "118.9 kB", "al": "117.1 kB"}], "note": "", "s": "closed", "d": "2025-10-28T09:18:00Z", "pr": "Lite Site: Remove data-react-helmet=\"true\" attributes from all tags within the html `\u003chead>` tag", "draft": false},
+{"n": 14617, "area": "Engineers", "t": "Tests click without waiting for a scroll", "m": [{"l": "On-demand audio test time", "c": "Cypress", "b": 92, "a": 64, "k": "time", "bl": "1 min 32 s", "al": "1 min 4 s"}, {"l": "Home page test time", "c": "Cypress", "b": 73, "a": 56, "k": "time", "bl": "1 min 13 s", "al": "56 s"}, {"l": "Article test time", "c": "Cypress", "b": 21, "a": 24, "k": "time", "bl": "21 s", "al": "24 s"}, {"l": "Most Read test time", "c": "Cypress", "b": 30, "a": 24, "k": "time", "bl": "30 s", "al": "24 s"}], "note": "The scroll was hiding a wait for hydration, so clicks could fire too early.", "s": "closed", "d": "2026-11-04T20:17:04Z", "pr": "Use instant scroll in ATI click e2e assertions", "draft": false},
+{"n": 14230, "area": "Readers", "t": "Encode AMP placeholder images more tightly", "m": [{"l": "Inline CSS size", "c": "An AMP article", "b": 69.728, "a": 69.476, "k": "size", "bl": "69.7 kB", "al": "69.5 kB"}], "note": "Closed in favour of #14229.", "s": "closed", "d": "2026-07-17T10:16:58Z", "pr": "WS-NA: AMP CSS savings - URL encoding", "draft": false},
+{"n": 14931, "area": "Server", "t": "Scan homepage curations once instead of repeatedly", "note": "", "s": "open", "d": "2026-12-26T10:51:13Z", "pr": "Reduce repeated curation scans", "draft": false},
+{"n": 14828, "area": "Readers", "t": "Replace react-lazyload with IntersectionObserver", "note": "", "s": "merged", "d": "2026-12-16T11:10:35Z", "pr": "refactor: Remove `react-lazyload` in favour of `IntersectionObserver`", "draft": false},
+{"n": 14812, "area": "Readers", "t": "Split embeds and recommendations out of the article bundle", "note": "", "s": "merged", "d": "2026-12-15T12:21:22Z", "pr": "Split optional article feature bundles", "draft": false},
+{"n": 14810, "area": "Readers", "t": "Load media player scripts only on playback", "note": "Would defer 8.4 kB for first-time viewers", "s": "open", "d": "2026-12-11T18:53:57Z", "pr": "Defer media player scripts until playback", "draft": false},
+{"n": 14809, "area": "Readers", "t": "Preload priority images in the right format", "note": "", "s": "merged", "d": "2026-12-15T09:43:43Z", "pr": "Preload priority images in ImageAdapter", "draft": false},
+{"n": 14748, "area": "Readers", "t": "Limit scroll-depth tracking to once per frame", "note": "", "s": "merged", "d": "2026-12-02T14:18:28Z", "pr": "Throttle Optimizely scroll-depth calculations", "draft": false},
+{"n": 14660, "area": "Readers", "t": "Lazy load charts and maps in articles", "note": "", "s": "merged", "d": "2026-11-16T16:07:24Z", "pr": "Lazy load article embed images", "draft": false},
+{"n": 14628, "area": "Server", "t": "Stop config requests waiting on each other", "note": "", "s": "merged", "d": "2026-11-09T22:41:34Z", "pr": "Reduce shared SSR request setup latency", "draft": false},
+{"n": 14554, "area": "Engineers", "t": "Remove nine unneeded dependencies", "note": "Saves 5.3 MiB of Yarn cache", "s": "merged", "d": "2026-10-27T10:55:23Z", "pr": "Remove unused dependencies and replace mkdirp with native Node APIs", "draft": false},
+{"n": 14552, "area": "Engineers", "t": "Run end-to-end tests in three workers", "note": "", "s": "closed", "d": "2026-10-27T12:09:18Z", "pr": "Improve E2E test parallelism", "draft": false},
+{"n": 14540, "area": "Server", "t": "Share config requests that arrive together", "note": "", "s": "merged", "d": "2026-10-29T16:29:27Z", "pr": "Deduplicate concurrent cache misses for toggles, navigation and IDCTA", "draft": false},
+{"n": 14538, "area": "Readers", "t": "Lazy load images by default", "note": "", "s": "closed", "d": "2026-11-06T16:02:34Z", "pr": "Default images to native lazy loading", "draft": false},
+{"n": 14536, "area": "Readers", "t": "Defer the Riddle script on live pages", "note": "", "s": "merged", "d": "2026-10-27T10:57:02Z", "pr": "Defer Riddle script on live pages", "draft": false},
+{"n": 14510, "area": "Readers", "t": "Turn on React Compiler", "note": "", "s": "open", "d": "2026-10-19T10:04:09Z", "pr": "perf: Enable React Compiler in Next.js", "draft": true},
+{"n": 14509, "area": "Server", "t": "Stop the build copying the whole Next.js folder", "note": "Screenshots show fewer folders, with no sizes", "s": "merged", "d": "2026-10-19T08:54:56Z", "pr": "FIX: Stop `yarn build` bundling all folders in Next directory", "draft": false},
+{"n": 14320, "area": "Server", "t": "Cache rendered articles with Next.js ISR", "note": "", "s": "open", "d": "2026-08-14T11:40:39Z", "pr": "[10% time] Add Next.js ISR cache, routes, and revalidation APIs", "draft": true},
+{"n": 14229, "area": "Readers", "t": "Shrink placeholder styles on AMP pages", "note": "", "s": "merged", "d": "2026-07-17T12:10:55Z", "pr": "ENH: smaller blocks", "draft": false},
+{"n": 14028, "area": "Server", "t": "Remove Express and unused dependencies", "note": "", "s": "merged", "d": "2026-05-21T09:02:44Z", "pr": "Remove Express + unused dependencies", "draft": false},
+{"n": 14025, "area": "Readers", "t": "Stop the account banner shifting the page", "note": "", "s": "merged", "d": "2026-05-18T13:40:30Z", "pr": "[WS-2657]:  Remove layout shift for Promotional Banner on first paint using SSR inline script (non‑signed‑in users)", "draft": false},
+{"n": 13968, "area": "Server", "t": "Extend caching further", "note": "Reverted by #13978", "s": "merged", "d": "2026-05-02T07:36:07Z", "pr": "ENH: more caching", "draft": false},
+{"n": 13962, "area": "Server", "t": "Cache more page types for longer", "note": "Reverted by #13979", "s": "merged", "d": "2026-05-01T07:47:17Z", "pr": "ENH: new caching policy", "draft": false},
+{"n": 13563, "area": "Engineers", "t": "Run PR checks in parallel", "note": "", "s": "open", "d": "2025-12-17T16:52:20Z", "pr": "Spike: Investigate using parallel GitHub actions to speed up PR builds", "draft": true},
+{"n": 13535, "area": "Server", "t": "Cache backend responses in memory", "note": "", "s": "open", "d": "2025-12-11T15:34:11Z", "pr": "Add BFF response LRU cache in Next to reduce SSR latency [DNM]", "draft": true},
+{"n": 13407, "area": "Readers", "t": "Send 2G readers to the Lite site", "note": "", "s": "merged", "d": "2026-01-06T13:42:50Z", "pr": "WS-1400: Add client side redirect to .lite site for 2g and slow 2g Users", "draft": false},
+{"n": 13374, "area": "Server", "t": "Cache feature toggle requests", "note": "", "s": "merged", "d": "2025-11-05T16:56:31Z", "pr": "NOTICKET - use `withCache` for Next.js toggle fetches", "draft": false},
+{"n": 13316, "area": "Readers", "t": "Use WebP in the portrait video carousel", "note": "", "s": "merged", "d": "2025-10-28T11:31:06Z", "pr": "WS-567: Adopt `.webp` images on the Portrait Video carousel", "draft": false},
+{"n": 13255, "area": "Server", "t": "Try caching for Lite pages", "note": "", "s": "closed", "d": "2026-10-16T17:42:16Z", "pr": "WS-1396: Lite site caching PoC", "draft": false},
+{"n": 12909, "area": "Engineers", "t": "Try splitting unit tests into shards", "note": "The final version was #12915", "s": "closed", "d": "2025-06-19T13:39:10Z", "pr": "⚡ Speed up unit tests ⚡ ", "draft": false},
+{"n": 12906, "area": "Engineers", "t": "Try speeding up Cypress", "note": "", "s": "closed", "d": "2025-10-28T09:13:53Z", "pr": "⚡ Speed up cypress tests ⚡ ", "draft": false},
+{"n": 12547, "area": "Readers", "t": "Load the first home and topic images straight away", "note": "", "s": "merged", "d": "2025-04-07T16:05:28Z", "pr": "eager loading for first images on home and topics", "draft": false},
+{"n": 12546, "area": "Readers", "t": "Try better service worker caching", "note": "", "s": "closed", "d": "2025-04-10T06:07:24Z", "pr": "spike: improve sw caching", "draft": false},
+{"n": 12180, "area": "Readers", "t": "Load the Next.js page layout on demand", "note": "", "s": "merged", "d": "2024-11-21T09:32:40Z", "pr": "Next.js dynamic import page layout", "draft": false},
+{"n": 11575, "area": "Readers", "t": "Bring back WebP images across World Service pages", "note": "", "s": "merged", "d": "2024-06-03T15:14:05Z", "pr": "WSTEAMA-654 Reinstate webp image support on all WS pages (pt.1)", "draft": false},
+{"n": 11318, "area": "Readers", "t": "Fix image performance", "note": "The PR has no description", "s": "merged", "d": "2024-02-14T11:55:56Z", "pr": "FIX: image performance", "draft": false},
+{"n": 11229, "area": "Readers", "t": "Add a missing preconnect hint", "note": "", "s": "merged", "d": "2023-12-13T13:08:04Z", "pr": "FIX: missing preconnect", "draft": false},
+{"n": 11222, "area": "Server", "t": "Cache errors, manifests and service workers for longer", "note": "", "s": "merged", "d": "2023-12-11T11:58:25Z", "pr": "ENH: longer cache times etc", "draft": false},
+{"n": 11080, "area": "Readers", "t": "Lazy load all but the first homepage image", "note": "", "s": "merged", "d": "2023-09-20T08:52:34Z", "pr": "WSTEAMA 734 Lazy Load all homepage images apart from the first and message banner", "draft": false},
+{"n": 10517, "area": "Server", "t": "Cache Arabic and topic pages for longer", "note": "Arabic went from 30 to 45 s, and topics to double the default", "s": "merged", "d": "2023-01-13T09:20:20Z", "pr": "ENH: test different cache TTLs for performance gains", "draft": false},
+{"n": 10507, "area": "Readers", "t": "Lazy load the media player", "note": "", "s": "merged", "d": "2023-01-10T09:52:19Z", "pr": "ENH: lazy load SMP where possible", "draft": false},
+{"n": 10449, "area": "Readers", "t": "Stop an image loading twice", "note": "", "s": "merged", "d": "2022-12-08T16:19:30Z", "pr": "FIX: double load of preconnect img", "draft": false},
+{"n": 10410, "area": "Readers", "t": "Load fonts after the page and keep them locally", "note": "", "s": "merged", "d": "2022-12-13T17:26:25Z", "pr": "Spikes/webfont loader", "draft": false},
+{"n": 10069, "area": "Readers", "t": "Lazy load frosted glass promos", "note": "", "s": "merged", "d": "2022-04-28T10:42:09Z", "pr": "Frosted Glass panel Lazy-loading", "draft": false},
+{"n": 10064, "area": "Readers", "t": "Reuse one image in high impact promos", "note": "", "s": "merged", "d": "2022-04-25T14:06:59Z", "pr": "High impact promo performance fixes", "draft": false},
+{"n": 9999, "area": "Readers", "t": "Lazy load topic promos after the first", "note": "", "s": "merged", "d": "2022-03-30T08:14:03Z", "pr": "lazy load all but first topics promos", "draft": false},
+{"n": 9727, "area": "Readers", "t": "Serve WebP images", "note": "", "s": "merged", "d": "2021-12-15T11:00:50Z", "pr": "WebP image support", "draft": false},
+{"n": 9655, "area": "Readers", "t": "Fix preload links that weren't being used", "note": "", "s": "merged", "d": "2021-11-09T13:53:06Z", "pr": "add crossorigin=anonymous to preload links", "draft": false},
+{"n": 9640, "area": "Readers", "t": "Preload critical JavaScript", "note": "", "s": "merged", "d": "2021-11-08T10:12:35Z", "pr": "render loadable preload links", "draft": false},
+{"n": 9584, "area": "Readers", "t": "Send modern browsers a smaller bundle", "note": "", "s": "merged", "d": "2021-12-06T13:23:02Z", "pr": "Differential serving using module/nomodule scripts", "draft": false},
+{"n": 9542, "area": "Readers", "t": "Optimise AMP pages on the server", "note": "Reverted, restored, then removed in #9650", "s": "merged", "d": "2021-11-03T10:39:29Z", "pr": "AMP Optimizer Integration SSR", "draft": false},
+{"n": 9436, "area": "Readers", "t": "Help browsers pick the right image size", "note": "", "s": "merged", "d": "2021-09-23T08:38:22Z", "pr": "Add sizes attribute to image component in Story, Photo Gallery, Article and Media Asset pages", "draft": false},
+{"n": 8671, "area": "Readers", "t": "Preload the lead image", "note": "", "s": "merged", "d": "2021-01-28T17:45:10Z", "pr": "Add a preload tag that applies only to the lead image", "draft": false},
+{"n": 8359, "area": "Readers", "t": "Stop styles leaking between services", "note": "", "s": "merged", "d": "2020-11-13T11:09:11Z", "pr": "Fix global styles leaking between services and leading to a lot of duplication", "draft": false},
+{"n": 8358, "area": "Readers", "t": "Preload advert scripts", "note": "", "s": "merged", "d": "2020-11-24T14:59:01Z", "pr": "Add preload scripts for Ad assets", "draft": false},
+{"n": 8352, "area": "Readers", "t": "Stop social embeds shifting the page", "note": "", "s": "merged", "d": "2020-11-18T13:56:11Z", "pr": "Social embed layout shifting fix", "draft": false},
+{"n": 7966, "area": "Readers", "t": "Try Preact in place of React", "note": "Average page bundle was 616 kB, with no before figure", "s": "closed", "d": "2020-10-02T06:48:11Z", "pr": "migrate to preact", "draft": false},
+{"n": 7957, "area": "Readers", "t": "Split shared code into smaller chunks", "note": "Average page bundle was 708 kB, with no before figure", "s": "merged", "d": "2020-11-20T15:57:33Z", "pr": "Enable granular chunks", "draft": false},
+{"n": 7874, "area": "Readers", "t": "Lazy load social embeds", "note": "", "s": "merged", "d": "2020-10-06T12:11:23Z", "pr": "Lazyload social embeds", "draft": false},
+{"n": 7469, "area": "Readers", "t": "Investigate more preload and preconnect hints", "note": "Found little to gain for the media player", "s": "closed", "d": "2020-08-24T09:14:04Z", "pr": "Investigation into expanding use of preload & preconnect resource hints", "draft": false},
+{"n": 7311, "area": "Readers", "t": "Share common code between page types", "note": "", "s": "merged", "d": "2020-08-03T13:10:10Z", "pr": "Page type common bundle experiment", "draft": false},
+{"n": 7229, "area": "Readers", "t": "Split code by page type", "note": "", "s": "merged", "d": "2020-08-12T11:03:47Z", "pr": "Split page type code into separate bundles to reduce unused code flagged by lighthouse", "draft": false},
+{"n": 5840, "area": "Readers", "t": "Avoid re-rendering live radio and story pages", "note": "", "s": "merged", "d": "2020-03-17T19:31:31Z", "pr": "Memoise live radio and CPS pages on asset ID", "draft": false},
+{"n": 5764, "area": "Engineers", "t": "Move slow Cypress checks to integration tests", "note": "", "s": "merged", "d": "2020-03-30T18:12:10Z", "pr": "faster integration tests", "draft": false},
+{"n": 4474, "area": "Readers", "t": "Take AMP code out of the main bundle", "note": "", "s": "closed", "d": "2019-11-04T11:31:19Z", "pr": "Remove all AMP logic from bundle", "draft": false},
+{"n": 4240, "area": "Readers", "t": "Load rich text transforms only when needed", "note": "", "s": "merged", "d": "2019-10-21T17:24:28Z", "pr": "Use psammead-rich-text-transforms; Bundle it seperately; Only load it on the client when required", "draft": false},
+{"n": 2694, "area": "Readers", "t": "Serve better sized front page images", "note": "", "s": "merged", "d": "2019-08-01T09:31:03Z", "pr": "Optimise srcset for ws frontpages", "draft": false},
+{"n": 2617, "area": "Readers", "t": "Try bundling one time zone per service", "note": "", "s": "closed", "d": "2019-08-07T11:47:03Z", "pr": "POC V2 - Timezone splitting NormalModuleReplacementPlugin", "draft": false},
+{"n": 2378, "area": "Readers", "t": "Let webpack remove unused code", "note": "", "s": "merged", "d": "2019-07-10T15:00:23Z", "pr": "Allow tree shaking, stop forcing everything to be CJS", "draft": false},
+{"n": 2342, "area": "Readers", "t": "Remove react-amphtml", "note": "Saves 3 kB", "s": "merged", "d": "2019-07-11T13:34:07Z", "pr": "Remove dependency on react-amphtml", "draft": false},
+{"n": 2327, "area": "Readers", "t": "Remove PropTypes from production", "note": "Saves about 7 KB, or 1.2 KB compressed", "s": "merged", "d": "2019-07-22T15:02:46Z", "pr": "Remove PropTypes in Production", "draft": false},
+{"n": 2204, "area": "Readers", "t": "Split config by service", "note": "Second attempt, after #1872 was reverted", "s": "merged", "d": "2019-07-03T09:23:04Z", "pr": "Bundle splitting of service configs", "draft": false},
+{"n": 2045, "area": "Engineers", "t": "Run production tests in parallel", "note": "Saves about a seventh of the run time", "s": "merged", "d": "2019-06-24T10:50:29Z", "pr": "Increase speed of CI prod tests", "draft": false},
+{"n": 1864, "area": "Readers", "t": "Lazy load only images further down the page", "note": "", "s": "merged", "d": "2019-06-14T12:31:04Z", "pr": "LazyLoad if block index is greater than 3", "draft": false},
+{"n": 1734, "area": "Readers", "t": "Lazy load article images", "note": "", "s": "merged", "d": "2019-05-28T13:04:12Z", "pr": "Lazy-loading images", "draft": false},
+{"n": 692, "area": "Readers", "t": "Compress server-rendered pages", "note": "", "s": "merged", "d": "2018-09-25T12:06:43Z", "pr": "Add express compression on *", "draft": false},
+{"n": 528, "area": "Engineers", "t": "Rework Travis stages", "note": "Saves about 10 minutes of total runner time", "s": "merged", "d": "2018-08-22T09:34:26Z", "pr": "Test travis optim", "draft": false},
+{"n": 470, "area": "Readers", "t": "Split the client bundle", "note": "", "s": "merged", "d": "2018-08-14T11:25:10Z", "pr": "Bundle splitting", "draft": false},
+{"n": 203, "area": "Readers", "t": "Add preconnect and prefetch hints", "note": "", "s": "merged", "d": "2018-06-29T16:46:27Z", "pr": "Performance: adding preconnect & prefetch resource hints", "draft": false},
+{"n": 122, "area": "Engineers", "t": "Cache Travis installs", "note": "Saves about 130 s", "s": "merged", "d": "2018-06-16T13:31:29Z", "pr": "Add caching to TravisCI", "draft": false}
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const url=n=>`https://github.com/bbc/simorgh/pull/${n}`;
+const links=s=>esc(s).replace(/(^|[^&\w])#(\d{3,5})\b/g,(m,a,n)=>`${a}<a style="font:inherit" href="${url(n)}">#${n}</a>`);
+const words={size:['smaller','larger'],time:['faster','slower'],count:['fewer','more'],mem:['less','more']};
+const ratio=m=>m.b/m.a;
+const worse=m=>m.k=='score'?m.a<m.b:m.a>m.b;
+const gain=m=>{if(m.k=='score')return `${m.a>m.b?'+':'−'}${Math.abs(m.a-m.b)} points`;const x=ratio(m),[good,bad]=words[m.k];
+if(x<1){const p=(m.a/m.b-1)*100;return `${p<10?p.toFixed(1):Math.round(p)}% ${bad}`}
+if(m.k=='count')return `${Math.min(99,Math.round((1-m.a/m.b)*100))}% ${good}`;
+return `${x>=9.95?Math.round(x)+'×':x>=1.095?x.toFixed(1)+'×':((1-m.a/m.b)*100).toFixed(1)+'%'} ${good}`};
+const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const name={merged:'Merged',open:'Open',closed:'Closed'};
+const state=r=>`<td class="state"><span class="st ${r.s}"><i class="sq ${r.s}"></i>${r.draft?'Open draft':name[r.s]}</span><small>${r.s=='open'?'Since ':''}${date(r.d)}</small></td>`;
+const fix=r=>`<td class="fix"><a href="${url(r.n)}">${esc(r.t)}</a><small>#${r.n}</small>${r.note?`<small>${links(r.note)}</small>`:''}</td>`;
+const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b)).toFixed(4)})"></i>${t}`;
+const figs=m=>m.k=='score'?`<span>${esc(m.bl)} →</span> <b>${esc(m.al)}</b>`:`<div class="bars"><span>${bar(m.b,`<span class="vh">Before</span><span>${esc(m.bl)}</span>`,m)}</span><span>${bar(m.a,`<span class="vh">After</span><b>${esc(m.al)}</b>`,m)}</span></div>`;
+const one=m=>`<div class="one${worse(m)?' worse':''}"><div class="lab">${esc(m.l)}${m.c?`<small>${esc(m.c)}</small>`:''}</div><div class="ba num">${figs(m)}</div><div class="gain num">${gain(m)}</div></div>`;
+const meas=l=>{const n=l.length>4?3:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<details><summary><span class="more">Show ${rest.length} more${w?`, ${w} worse`:''}</span><span class="less">Show fewer</span></summary>${rest.map(one).join('')}</details>`:'')};
+const mrow=r=>`<tr>${fix(r)}<td class="meas">${meas(r.m)}</td>${state(r)}</tr>`;
+const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
+const M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m),cnt=(l,s)=>l.filter(r=>r.s==s).length;
+$('head').textContent=`${cnt(rows,'merged')} performance PRs merged into Simorgh`;
+$('lead').innerHTML=`<b>${cnt(M,'merged')} of them have a before and after figure.</b> ${cnt(rows,'open')} more are open, and ${cnt(rows,'closed')} were closed without merging. ${cnt(rows.filter(r=>/^Reverted/.test(r.note)),'merged')} of the merged ones were later reverted.`;
+$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${cnt(M,s)} measured</small></div>`).join('');
+const btn=[...document.querySelectorAll('[data-s]')];
+btn.forEach(b=>b.insertAdjacentHTML('beforeend',` <span>${b.dataset.s?cnt(rows,b.dataset.s):rows.length}</span>`));
+let s='';
+const draw=()=>{
+const q=$('find').value.trim().toLowerCase().replace(/^#/,''),a=$('area').value,o=$('sort').value;
+const ok=r=>(!s||r.s==s)&&(!a||r.area==a)&&(!q||`${r.n} ${r.t} ${r.pr} ${(r.m||[]).map(m=>m.l+' '+m.c).join(' ')} ${r.note}`.toLowerCase().includes(q));
+const m=M.filter(ok),u=U.filter(ok);
+if(o=='gain')m.sort((x,y)=>ratio(y.m[0])-ratio(x.m[0]));
+if(o=='new')m.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
+u.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
+$('m').innerHTML=m.map(mrow).join('');$('u').innerHTML=u.map(urow).join('');
+for(const [k,l] of [['m',m],['u',u]]){$(k).parentElement.hidden=!l.length;$(k+'0').hidden=!!l.length}
+};
+btn.forEach(b=>b.addEventListener('click',()=>{s=b.dataset.s;btn.forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}));
+for(const i of ['area','sort'])$(i).addEventListener('change',draw);
+$('find').addEventListener('input',draw);
+draw();
+}
+</script>
+</body>
+</html>
