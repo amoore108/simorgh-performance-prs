@@ -43,6 +43,8 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .states button{border:0;border-radius:10px;padding:0 14px;background:none;color:var(--muted);cursor:pointer}
 .states button:hover{color:var(--fg)}
 .states button[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 8%,var(--bg));color:var(--fg);font-weight:500}
+.only{display:flex;align-items:center;gap:9px;min-height:44px;white-space:nowrap;cursor:pointer}
+.tools .only input{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--accent);cursor:pointer}
 .picks{display:flex;gap:20px}
 .picks>button{border:0;border-radius:6px;padding:0 20px 0 0;cursor:pointer;white-space:nowrap;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right center/12px}
 /* The script places each menu under its button. */
@@ -53,8 +55,8 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .menu b{display:block;font-weight:500}.menu small{display:block;margin-top:2px;font-size:14px;color:var(--muted);text-wrap:pretty}
 .menu [aria-checked=true]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6.5 2.5 2.5 5.5-6'/%3E%3C/svg%3E") no-repeat right 12px top 13px/13px}
 .menu [aria-checked=true]:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--fg) 7%,var(--bg))}
-.tools input{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
-.tools input::placeholder{color:var(--muted)}
+#find{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
+#find::placeholder{color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:24px;margin-top:4px;font-size:15px;color:var(--muted)}
 .how{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .how:hover{color:var(--fg)}
@@ -72,9 +74,6 @@ dl{margin:8px 0 12px}
 dt{font-size:15px;font-weight:500}
 dd{margin:0 0 8px}
 @media(max-width:480px){dialog{padding:0 18px 20px}}
-.list-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:4px 24px}
-.list-top label{display:flex;align-items:center;gap:9px;min-height:44px;margin-bottom:-10px;font-size:15px;cursor:pointer}
-.list-top input{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
 h2 span{color:var(--muted);font-weight:400;margin-inline-start:4px;font-variant-numeric:tabular-nums}
 .wait{visibility:hidden}.broken :is(.meta,.keys,.tools,section,footer){display:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -115,8 +114,8 @@ h2 span{color:var(--muted);font-weight:400;margin-inline-start:4px;font-variant-
 [hidden]:not([hidden=until-found]){display:none!important}
 footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
 footer p+p{margin-top:8px}
-@media(max-width:960px){.tools input{flex:1 1 100%}}
-@media(max-width:690px){.states{margin-inline:0;flex:1 1 100%}.states button{padding:0 12px}.picks{flex:1 1 100%;justify-content:space-between}}
+@media(max-width:960px){#find{flex:1 1 100%}}
+@media(max-width:780px){.only{order:1;margin-top:-4px}.states{margin-inline:0;flex:1 1 100%}.states button{padding:0 12px}.picks{flex:1 1 100%;justify-content:space-between}}
 @media(max-width:960px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 148px;padding:18px 20px}.one{grid-template-columns:minmax(0,1fr) auto}.lab{grid-column:1}.gain{grid-column:2;grid-row:1}.ba{grid-column:1/-1}.bars{max-width:380px;margin-top:4px}}
 @media(max-width:700px){
 .state{display:flex;gap:10px;align-items:baseline}.state small{margin:0}
@@ -139,6 +138,7 @@ footer p+p{margin-top:8px}
 <button type="button" data-s="open" aria-pressed="false">Open</button>
 <button type="button" data-s="closed" aria-pressed="false">Closed</button>
 </div>
+<label class="only"><input type="checkbox" id="figures">Only with figures</label>
 <div class="picks">
 <button type="button" id="area" value="" popovertarget="area-menu" aria-haspopup="menu"><span class="vh">Area: </span><span>All areas</span></button>
 <div id="area-menu" class="menu" popover role="menu" aria-label="Area">
@@ -157,13 +157,8 @@ footer p+p{margin-top:8px}
 <input id="find" type="search" placeholder="Fix or PR number" aria-label="Search fixes" autocomplete="off">
 </div>
 <section>
-<div class="list-top">
-<div>
 <h2>Fixes <span id="mn"></span></h2>
 <p class="sub">The grey bar is before and the green bar is after, so a shorter green bar is a bigger improvement. Red means it got worse.</p>
-</div>
-<label><input type="checkbox" id="figures">Only with figures</label>
-</div>
 <div id="list">
 <ul id="m" role="list"></ul>
 <ul id="older" role="list" aria-label="More fixes"></ul>
