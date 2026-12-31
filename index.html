@@ -55,7 +55,8 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .menu [aria-checked=true]:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--fg) 7%,var(--bg))}
 .tools input{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
 .tools input::placeholder{color:var(--muted)}
-.how{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:10px 0;margin-top:4px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:24px;margin-top:4px;font-size:15px;color:var(--muted)}
+.how{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .how:hover{color:var(--fg)}
 dialog{width:min(620px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 32px));padding:0 28px 28px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);overscroll-behavior:contain}
 dialog::backdrop{background:rgb(0 0 0/.5)}
@@ -72,7 +73,7 @@ dt{font-size:15px;font-weight:500}
 dd{margin:0 0 8px}
 @media(max-width:480px){dialog{padding:0 18px 20px}}
 h2 span{color:var(--muted);font-weight:400;margin-inline-start:4px;font-variant-numeric:tabular-nums}
-.wait{visibility:hidden}.broken :is(.how,.keys,.tools,section,.panel,footer){display:none}
+.wait{visibility:hidden}.broken :is(.meta,.keys,.tools,section,.panel,footer){display:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;font-size:15px}
 th{text-align:start;font-weight:500;font-size:13px;color:var(--muted);padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}
@@ -142,7 +143,7 @@ td{grid-column:1/-1}
 <header>
 <h1>Simorgh performance fixes</h1>
 <p class="lead" id="lead" hidden></p>
-<button type="button" class="how" id="how" aria-haspopup="dialog">How PRs are chosen and measured</button>
+<div class="meta"><button type="button" class="how" id="how" aria-haspopup="dialog">How PRs are chosen and measured</button><p id="live"></p></div>
 <div class="keys" id="keys"></div>
 </header>
 <div class="tools">
@@ -186,7 +187,7 @@ td{grid-column:1/-1}
 </div>
 </details>
 <footer class="sub">
-<p>Put together from all 11,444 pull requests in bbc/simorgh on 30 December 2026.<span id="live"></span> The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.</p>
+<p>Put together from all 11,444 pull requests in bbc/simorgh on 30 December 2026. Whether each one is open, merged, closed or reverted is checked daily. The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.</p>
 </footer>
 </main>
 <dialog id="about" aria-labelledby="about-title">
@@ -283,7 +284,8 @@ if(to!=null){e.preventDefault();l.at(to%l.length).focus()}
 $('find').addEventListener('input',draw);
 const stamp=checked=>{
 const old=Date.now()-new Date(checked)>3*864e5;
-$('live').textContent=` Whether each one is open, merged, closed or reverted was last checked on ${date(checked)}.${old?' The daily check may have stopped.':''}`;
+const time=new Date(checked).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+$('live').innerHTML=`Last checked <time datetime="${esc(checked)}">${date(checked)}, ${time}</time>${old?'. The daily check may have stopped.':''}`;
 };
 const expand=(b,on)=>{b.previousElementSibling.hidden=on?false:'until-found';b.setAttribute('aria-expanded',on)};
 $('m').addEventListener('click',e=>{
