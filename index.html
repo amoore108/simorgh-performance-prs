@@ -43,6 +43,8 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .states button{border:0;border-radius:10px;padding:0 14px;background:none;color:var(--muted);cursor:pointer}
 .states button:hover{color:var(--fg)}
 .states button[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 8%,var(--bg));color:var(--fg);font-weight:500}
+.only{display:flex;align-items:center;gap:9px;min-height:44px;white-space:nowrap;cursor:pointer}
+.tools .only input{flex:none;width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--accent);cursor:pointer}
 .picks{display:flex;gap:20px}
 .picks>button{border:0;border-radius:6px;padding:0 20px 0 0;cursor:pointer;white-space:nowrap;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E") no-repeat right center/12px}
 /* The script places each menu under its button. */
@@ -53,8 +55,8 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .menu b{display:block;font-weight:500}.menu small{display:block;margin-top:2px;font-size:14px;color:var(--muted);text-wrap:pretty}
 .menu [aria-checked=true]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23858480' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6.5 2.5 2.5 5.5-6'/%3E%3C/svg%3E") no-repeat right 12px top 13px/13px}
 .menu [aria-checked=true]:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--fg) 7%,var(--bg))}
-.tools input{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
-.tools input::placeholder{color:var(--muted)}
+#find{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
+#find::placeholder{color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:24px;margin-top:4px;font-size:15px;color:var(--muted)}
 .how{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .how:hover{color:var(--fg)}
@@ -73,19 +75,20 @@ dt{font-size:15px;font-weight:500}
 dd{margin:0 0 8px}
 @media(max-width:480px){dialog{padding:0 18px 20px}}
 h2 span{color:var(--muted);font-weight:400;margin-inline-start:4px;font-variant-numeric:tabular-nums}
-.wait{visibility:hidden}.broken :is(.meta,.keys,.tools,section,.panel,footer){display:none}
+.wait{visibility:hidden}.broken :is(.meta,.keys,.tools,section,footer){display:none}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;font-size:15px}
-th{text-align:start;font-weight:500;font-size:13px;color:var(--muted);padding:8px 16px 8px 0;border-bottom:1px solid var(--line)}
-td{padding:14px 16px 14px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
-td:last-child,th:last-child{padding-right:0}
-:is(td,.fix) a{color:inherit;font-size:16px;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-:is(td,.fix) a:hover{text-decoration-color:currentColor}
-:is(td,.pr) small{display:block;font-size:14px;color:var(--muted);margin-top:2px;text-wrap:pretty}
+.fix a{color:inherit;font-size:16px;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.fix a:hover{text-decoration-color:currentColor}
+.pr small{display:block;font-size:14px;color:var(--muted);margin-top:2px;text-wrap:pretty}
 .num{font-variant-numeric:tabular-nums}
 .one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,226px) 96px;gap:4px 16px;align-items:start}
-#m{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;font-size:15px;line-height:1.4}
-.pr{display:grid;grid-template-columns:minmax(0,25fr) minmax(0,55fr) 124px;gap:12px 24px;padding:20px 24px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,var(--bg))}
+:is(#m,#older){list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px;font-size:15px;line-height:1.4}
+.pr{display:grid;grid-template-columns:minmax(0,25fr) minmax(0,55fr) 148px;gap:12px 24px;padding:20px 24px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,var(--bg))}
+#older{margin-top:12px}
+.rest{text-align:center}.rest button{margin-top:20px}
+.slim{padding-block:14px;background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.slim>.meas{color:var(--muted)}
+@media(min-width:701px){.pr.slim{grid-template-columns:minmax(0,1fr) auto 148px}}
 .pr>.state{grid-area:1/3}.pr>.meas{grid-area:1/2}
 .one+.one,.others .one{margin-top:20px}
 .lab{font-weight:500}.lab small{font-weight:400;margin:0}
@@ -97,44 +100,26 @@ td:last-child,th:last-child{padding-right:0}
 .worse .bars>span:last-child i{background:var(--red-text)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .gain{font-weight:500}.worse .gain{color:var(--red-text)}
-.meas button{margin-top:16px;color:var(--fg);background:none;font:inherit;line-height:1.4;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,var(--fg) 20%,var(--bg));border-radius:18px;font-size:14px;font-weight:500}
-.meas button:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
-.meas button::after{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
+:is(.meas,.rest) button{margin-top:16px;color:var(--fg);background:none;font:inherit;line-height:1.4;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border:1px solid color-mix(in srgb,var(--fg) 20%,var(--bg));border-radius:18px;font-size:14px;font-weight:500}
+:is(.meas,.rest) button:hover{background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
+:is(.meas,.rest) button::after{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
 .meas [aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
 .meas em{font-style:normal;color:var(--red-text)}
-@media(pointer:coarse){.meas button{min-height:44px;border-radius:22px}}
+@media(pointer:coarse){:is(.meas,.rest) button{min-height:44px;border-radius:22px}}
 [aria-expanded=true]>.more,[aria-expanded=false]>.less{display:none}
 .st{flex:none;display:flex;gap:7px;align-items:center;font-weight:500}
-#u small span{white-space:nowrap}
+.state small span{white-space:nowrap}
 .st.merged{color:var(--merged)}.st.open{color:var(--amber-text)}.st.closed{color:var(--closed)}.st.reverted{color:var(--red-text)}
-.c-s{width:150px}
-/* Matches the panels on the Emotion to SCSS page. */
-.panel{margin-top:40px;border:1px solid var(--line);border-radius:14px}
-.panel>summary::-webkit-details-marker{display:none}
-.panel>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:16px 20px;border-radius:13px;text-decoration:none}
-.panel>summary:hover{background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
-.panel>summary h2{color:var(--fg)}
-.panel>summary .sub{margin-top:2px;font-size:14px;text-wrap:pretty}
-.panel>summary::after{content:'';grid-column:2;grid-row:1/3;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-3px) rotate(45deg);transition:transform .15s}
-.panel[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
-.panel[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}
-.inside{padding:0 20px 8px}.inside table{margin-top:0}.inside tr:last-child td{border-bottom:0}
-@media(prefers-reduced-motion:reduce){.panel>summary::after{transition:none}}
 .none{padding:20px 0;color:var(--muted)}
 [hidden]:not([hidden=until-found]){display:none!important}
 footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
 footer p+p{margin-top:8px}
-@media(max-width:960px){.tools input{flex:1 1 100%}}
-@media(max-width:690px){.states{margin-inline:0;flex:1 1 100%}.states button{padding:0 12px}.picks{flex:1 1 100%;justify-content:space-between}}
-@media(max-width:960px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 124px;padding:18px 20px}.one{grid-template-columns:minmax(0,1fr) auto}.lab{grid-column:1}.gain{grid-column:2;grid-row:1}.ba{grid-column:1/-1}.bars{max-width:380px;margin-top:4px}}
+@media(max-width:960px){#find{flex:1 1 100%}}
+@media(max-width:780px){.only{order:1;margin-top:-4px}.states{margin-inline:0;flex:1 1 100%}.states button{padding:0 12px}.picks{flex:1 1 100%;justify-content:space-between}}
+@media(max-width:960px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 148px;padding:18px 20px}.one{grid-template-columns:minmax(0,1fr) auto}.lab{grid-column:1}.gain{grid-column:2;grid-row:1}.ba{grid-column:1/-1}.bars{max-width:380px;margin-top:4px}}
 @media(max-width:700px){
-thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-table,tbody{display:block}
-tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line)}.inside tr:last-child{border-bottom:0}
-td{border:0;padding:0;display:block}
-td{grid-column:1/-1}
 .state{display:flex;gap:10px;align-items:baseline}.state small{margin:0}
-.pr{grid-template-columns:minmax(0,1fr);padding:16px}.pr>:is(.state,.meas){grid-area:auto}.pr>.state{margin-top:-4px}
+.pr{grid-template-columns:minmax(0,1fr);padding:16px}.pr>:is(.state,.meas){grid-area:auto}.pr>.state{margin-top:-4px}.slim{padding-block:14px}.slim>.meas{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 </style>
 </head>
@@ -153,6 +138,7 @@ td{grid-column:1/-1}
 <button type="button" data-s="open" aria-pressed="false">Open</button>
 <button type="button" data-s="closed" aria-pressed="false">Closed</button>
 </div>
+<label class="only"><input type="checkbox" id="figures">Only with figures</label>
 <div class="picks">
 <button type="button" id="area" value="" popovertarget="area-menu" aria-haspopup="menu"><span class="vh">Area: </span><span>All areas</span></button>
 <div id="area-menu" class="menu" popover role="menu" aria-label="Area">
@@ -164,28 +150,22 @@ td{grid-column:1/-1}
 <button type="button" id="sort" value="new" popovertarget="sort-menu" aria-haspopup="menu"><span class="vh">Sort: </span><span>Newest first</span></button>
 <div id="sort-menu" class="menu" popover role="menu" aria-label="Sort">
 <button type="button" role="menuitemradio" aria-checked="true" value="new"><b>Newest first</b><small>When it was merged or closed, or opened if it's still open</small></button>
-<button type="button" role="menuitemradio" aria-checked="false" value="rank"><b>Best first</b><small>Ranked by AI, so treat it as a rough guide</small></button>
-<button type="button" role="menuitemradio" aria-checked="false" value="gain"><b>Biggest gain</b><small>The largest change in the first figure shown, however small the saving</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="rank"><b>Best first</b><small>Ranked by AI, so treat it as a rough guide. Ones without figures go last</small></button>
+<button type="button" role="menuitemradio" aria-checked="false" value="gain"><b>Biggest gain</b><small>The largest change in the first figure shown, however small the saving. Ones without figures go last</small></button>
 </div>
 </div>
 <input id="find" type="search" placeholder="Fix or PR number" aria-label="Search fixes" autocomplete="off">
 </div>
 <section>
-<h2>Measured <span id="mn"></span></h2>
+<h2>Fixes <span id="mn"></span></h2>
 <p class="sub">The grey bar is before and the green bar is after, so a shorter green bar is a bigger improvement. Red means it got worse.</p>
+<div id="list">
 <ul id="m" role="list"></ul>
-<p class="none" id="m0" hidden>No measured fixes match.</p>
-</section>
-<details class="panel" id="rest">
-<summary>
-<h2>No before and after given <span id="un"></span></h2>
-<span class="sub">These also set out to improve performance, but the pull request doesn't give both figures.</span>
-</summary>
-<div class="inside">
-<table><thead><tr><th>Fix</th><th class="c-s">State</th></tr></thead><tbody id="u"></tbody></table>
-<p class="none" id="u0" hidden>Nothing here matches.</p>
+<ul id="older" role="list" aria-label="More fixes"></ul>
+<div class="rest" id="rest"><button type="button" id="all"></button></div>
 </div>
-</details>
+<p class="none" id="m0" hidden></p>
+</section>
 <footer class="sub">
 <p>Put together from all 11,444 pull requests in bbc/simorgh on 30 December 2026. Whether each one is open, merged, closed or reverted is checked daily. The figures come from the authors' own descriptions, comments and screenshots, and weren't re-run. Methods differ, so gains aren't directly comparable.</p>
 </footer>
@@ -197,7 +177,7 @@ td{grid-column:1/-1}
 <p>All 11,444 PRs up to 30 December 2026 were searched for performance words, such as "cache", "bundle" or "lazy", and for figures, such as "90 s to 40 s". The matches were then read and chosen by judgement, with help from AI. New PRs are read and judged every day, also with AI.</p>
 <p>Routine dependency updates, Lighthouse and logging configuration, experiment tracking, and small or repeated attempts at the same change are left out.</p>
 <h3>Where the figures come from</h3>
-<p>They're the authors' own, from PR descriptions, comments and screenshots. Nothing was re-run. If the author gave a range, the middle of it is used. PRs that don't give both a before and an after figure are listed separately.</p>
+<p>They're the authors' own, from PR descriptions, comments and screenshots. Nothing was re-run. If the author gave a range, the middle of it is used. PRs that don't give both a before and an after figure say "No figures given".</p>
 <h3>How gains are worked out</h3>
 <dl>
 <dt>Size, time and memory</dt><dd>Before divided by after, so 100 kB to 50 kB is 2.0× smaller. Gains under 1.1× are shown as a percentage.</dd>
@@ -226,17 +206,18 @@ const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short
 const name={merged:'Merged',open:'Open',closed:'Closed'};
 const means={merged:'Added to Simorgh',open:'Still in progress',closed:'Never merged'};
 const label=r=>r.reverted?'Reverted':r.draft?'Open draft':name[r.s];
-const state=(r,el='td')=>`<${el} class="state"><span class="st ${r.reverted?'reverted':r.s}"><i class="sq ${r.reverted?'reverted':r.s}"></i>${label(r)}</span><small>${r.reverted?`<span>Merged ${date(r.d)},</span> <span>then reverted</span>`:(r.s=='open'?'Since ':'')+date(r.d)}</small></${el}>`;
-const fix=(r,el='td')=>`<${el} class="fix"><a href="${url(r.n)}">${esc(r.t)}</a><small>#${r.n}</small>${r.reverted?`<small>${links(`Reverted by #${r.reverted}`)}</small>`:''}${r.note?`<small>${links(r.note)}</small>`:''}</${el}>`;
+const state=r=>`<div class="state"><span class="st ${r.reverted?'reverted':r.s}"><i class="sq ${r.reverted?'reverted':r.s}"></i>${label(r)}</span><small>${r.reverted?`<span>Merged ${date(r.d)},</span> <span>then reverted</span>`:(r.s=='open'?'Since ':'')+date(r.d)}</small></div>`;
+const fix=r=>`<div class="fix"><a href="${url(r.n)}">${esc(r.t)}</a><small>#${r.n}</small>${r.reverted?`<small>${links(`Reverted by #${r.reverted}`)}</small>`:''}${r.note?`<small>${links(r.note)}</small>`:''}</div>`;
 const bar=(v,t,m)=>`<i style="width:calc((100% - var(--v))*${(v/Math.max(m.a,m.b)).toFixed(4)})"></i>${t}`;
 const figs=m=>m.k=='score'?`<span>${esc(m.bl)} to</span> <b>${esc(m.al)}</b>`:`<div class="bars"><span>${bar(m.b,`<span class="vh">Before</span><span>${esc(m.bl)}</span>`,m)}</span><span>${bar(m.a,`<span class="vh">After</span><b>${esc(m.al)}</b>`,m)}</span></div>`;
 const one=m=>`<div class="one${worse(m)?' worse':''}"><div class="lab">${esc(m.l)}${m.c?`<small>${esc(m.c)}</small>`:''}</div><div class="ba num">${figs(m)}</div><div class="gain num">${gain(m)}</div></div>`;
 // Two each, or three rather than a button that only shows one more.
 const meas=l=>{const n=l.length>3?2:l.length,rest=l.slice(n),w=rest.filter(worse).length;return l.slice(0,n).map(one).join('')+(rest.length?`<div class="others" hidden="until-found">${rest.map(one).join('')}</div><button type="button" aria-expanded="false"><span class="more">Show ${rest.length} more${w?`, <em>${w} worse</em>`:''}</span><span class="less">Show fewer</span></button>`:'')};
-const mrow=r=>`<li class="pr">${fix(r,'div')}${state(r,'div')}<div class="meas">${meas(r.m)}</div></li>`;
-const urow=r=>`<tr>${fix(r)}${state(r)}</tr>`;
+const row=r=>`<li class="pr${r.m?'':' slim'}">${fix(r)}${state(r)}<div class="meas">${r.m?meas(r.m):'No figures given'}</div></li>`;
 const cnt=(l,s)=>l.filter(r=>r.s==s).length;
-let M,U,opened=false;
+let R,every=false;
+// Not worth a button for a few more.
+const FIRST=30,FEW=6;
 const btn=[...document.querySelectorAll('[data-s]')];
 let s='';
 const slug=v=>v.toLowerCase().replaceAll(' ','-');
@@ -247,21 +228,27 @@ const items=i=>[...$(i+'-menu').children];
 const choose=(i,o)=>{$(i).value=o.value;$(i).lastElementChild.textContent=o.firstElementChild.textContent;items(i).forEach(x=>x.setAttribute('aria-checked',x==o))};
 for(const i of ['area','sort']){const o=items(i).find(o=>o.value&&slug(o.value)==from.get(i));if(o)choose(i,o)}
 $('find').value=from.get('q')||'';
+$('figures').checked=from.has('figures');
+const older=none=>{$('older').hidden=none?true:every?false:'until-found';$('rest').hidden=none||every};
 const draw=()=>{
 const q=$('find').value.trim().toLowerCase().replace(/^#/,''),a=$('area').value,o=$('sort').value;
 const ok=r=>(!s||r.s==s)&&(!a||r.area==a)&&(!q||`${r.n} ${r.t} ${r.pr} ${label(r)} ${name[r.s]} ${(r.m||[]).map(m=>m.l+' '+m.c).join(' ')} ${r.note}`.toLowerCase().includes(q));
-const m=M.filter(ok),u=U.filter(ok);
+const all=R.filter(ok),only=$('figures').checked;
+const newest=(x,y)=>y.d.localeCompare(x.d)||y.n-x.n;
+// The list itself is in "Best first" order, and only the ones with figures are ranked.
+const m=all.filter(r=>r.m),u=all.filter(r=>!r.m).sort(newest);
 if(o=='gain')m.sort((x,y)=>ratio(y.m[0])-ratio(x.m[0]));
-if(o=='new')m.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
-u.sort((x,y)=>y.d.localeCompare(x.d)||y.n-x.n);
-$('m').innerHTML=m.map(mrow).join('');$('u').innerHTML=u.map(urow).join('');
-for(const [k,l] of [['m',m],['u',u]]){$(k+'n').textContent=l.length;(k=='m'?$(k):$(k).parentElement).hidden=!l.length;$(k+'0').hidden=!!l.length}
-// Don't leave the only matches hidden in the closed panel.
-const only=!m.length&&!!u.length,rest=$('rest');
-if(only&&!rest.open)rest.open=opened=true;else if(!only&&opened)rest.open=opened=false;
+const l=only?m:[...m,...u];
+if(o=='new')l.sort(newest);
+const n=l.length>FIRST+FEW?FIRST:l.length;
+$('m').innerHTML=l.slice(0,n).map(row).join('');$('older').innerHTML=l.slice(n).map(row).join('');
+$('all').textContent=`Show ${l.length-n} more`;
+older(n==l.length);$('mn').textContent=l.length;
+$('m').hidden=!l.length;$('m0').hidden=!!l.length;
+$('m0').textContent=only&&u.length?`None with figures match, but ${u.length} without ${u.length==1?'does':'do'}.`:'No fixes match.';
 const p=new URLSearchParams();
-if(s)p.set('state',s);if(a)p.set('area',slug(a));if(o!='new')p.set('sort',o);if($('find').value.trim())p.set('q',$('find').value.trim());
-try{history.replaceState(null,'',(p.size?'?'+p:location.pathname)+location.hash)}catch{}
+if(s)p.set('state',s);if(a)p.set('area',slug(a));if(o!='new')p.set('sort',o);if(only)p.set('figures','');if($('find').value.trim())p.set('q',$('find').value.trim());
+try{history.replaceState(null,'',(p.size?'?'+String(p).replace('figures=','figures'):location.pathname)+location.hash)}catch{}
 };
 btn.forEach(b=>b.addEventListener('click',()=>{pick(b.dataset.s);draw()}));
 for(const i of ['area','sort']){
@@ -282,13 +269,15 @@ if(to!=null){e.preventDefault();l.at(to%l.length).focus()}
 });
 }
 $('find').addEventListener('input',draw);
+$('figures').addEventListener('change',draw);
 const stamp=checked=>{
 const old=Date.now()-new Date(checked)>3*864e5;
 const time=new Date(checked).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 $('live').innerHTML=`Last checked <time datetime="${esc(checked)}">${date(checked)}, ${time}</time>${old?'. The daily check may have stopped.':''}`;
 };
 const expand=(b,on)=>{b.previousElementSibling.hidden=on?false:'until-found';b.setAttribute('aria-expanded',on)};
-$('m').addEventListener('click',e=>{
+$('all').addEventListener('click',()=>{every=true;older(false);$('older').querySelector('a').focus({preventScroll:true})});
+$('list').addEventListener('click',e=>{
 const b=e.target.closest('.meas button');
 if(!b)return;
 const on=b.getAttribute('aria-expanded')=='false',y=b.getBoundingClientRect().top;
@@ -297,15 +286,15 @@ expand(b,on);
 if(!on)scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'});
 });
 // Find in page can reach the hidden ones.
-$('m').addEventListener('beforematch',e=>expand(e.target.closest('.others').nextElementSibling,true));
+$('list').addEventListener('beforematch',e=>{if(e.target==$('older')){every=true;older(false)}else expand(e.target.nextElementSibling,true)});
 const about=$('about');
 $('how').addEventListener('click',()=>about.showModal());
 $('shut').addEventListener('click',()=>about.close());
 // The dialog's own padding counts as the dialog, so check where the click landed.
 about.addEventListener('click',e=>{const b=about.getBoundingClientRect();if(e.target==about&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))about.close()});
 const show=({rows,checked})=>{
-M=rows.filter(r=>r.m),U=rows.filter(r=>!r.m);
-$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${means[s]}</small><small>${cnt(M,s)} measured</small></div>`).join('');
+R=rows;
+$('keys').innerHTML=Object.keys(name).map(s=>`<div><b>${cnt(rows,s)}</b><span><i class="sq ${s}"></i>${name[s]}</span><small>${means[s]}</small><small>${cnt(rows.filter(r=>r.m),s)} with figures</small></div>`).join('');
 stamp(checked);
 draw();
 document.querySelector('main').classList.remove('wait');
