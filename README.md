@@ -8,7 +8,7 @@ To run it locally, run `python3 -m http.server` and open http://localhost:8000, 
 
 ## Sharing a view
 
-The filters, sort order and search are kept in the URL, so you can copy it to share what you're looking at. For example, `?state=merged&area=developer-experience&sort=gain`.
+The filters, sort order and search are kept in the URL, so you can copy it to share what you're looking at. For example, `?state=merged&area=developer-experience&sort=gain`. Add `figures` to only show the ones with before and after figures.
 
 ## Updating it
 
