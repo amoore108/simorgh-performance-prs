@@ -1,9 +1,7 @@
 name: Daily update
 
-on:
-  schedule:
-    - cron: '43 5 * * *'
-  workflow_dispatch:
+# A Claude scheduled task starts this every day. See README.md.
+on: workflow_dispatch
 
 permissions:
   contents: write

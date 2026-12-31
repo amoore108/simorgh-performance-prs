@@ -1,6 +1,6 @@
 {
-"checked": "2026-12-30T17:48:48Z",
-"last": 14932,
+"checked": "2026-12-31T08:33:08Z",
+"last": 14933,
 "review": [],
 "rows": [
 {"n": 646, "area": "Page performance", "t": "JavaScript is compressed before it's sent", "m": [{"l": "JavaScript download with Brotli", "c": "Four client bundles together", "b": 406, "a": 108.1, "k": "size", "bl": "406 kB", "al": "108.1 kB"}, {"l": "JavaScript download with gzip", "c": "The same four bundles", "b": 406, "a": 128.4, "k": "size", "bl": "406 kB", "al": "128.4 kB"}], "note": "From a table in the PR's comments.", "s": "merged", "d": "2018-09-19T10:38:05Z", "pr": "Add gzip+brotli and increase perf to 97/100 in lighthouse", "draft": false},

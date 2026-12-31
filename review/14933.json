@@ -1,0 +1,88 @@
+{
+ "number": 14933,
+ "title": "ci: Add on-request performance benchmarks for PRs",
+ "state": "open",
+ "draft": true,
+ "created_at": "2026-12-30T20:41:05Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Resolves JIRA: \n\nSummary\n======\nWe don't have a way to tell whether a PR makes our pages slower or heavier before it's merged. This adds a benchmark that runs when a PR is given the `benchmark` label, and reports any regressions in a comment on the PR. It's advisory, so it doesn't block merging.\n\nIt builds the PR and its base on the same runner and compares the two, as timings from separate runners vary too much to be useful. Cold starts are left out for now.\n\nCode changes\n======\n- Adds a `yarn benchmark` script that compares response time and gzipped HTML, JS and CSS sizes for 5 of our most popular pages (two articles, a home page, a live page and a topic page) and their Lite, AMP and App versions, using our local fixtures. The pages are in one list in `benchmark/config.ts`, so that we can update them for every check in one place. CPU time is only shown for information, as it was too noisy to flag regressions reliably.\n- Loads the canonical version of each page in Chrome to compare main thread time, requests, image weight and layout shift, as the server timings can't show these. Blocking time is only shown for information, and largest paint is left out, as both varied too much between identical loads.\n- Compares the size of all our JS and the Lambda package, so that we notice growth in code that's only loaded later.\n- Alternates requests between the two versions and restarts the servers between sessions, so that noise on the runner affects both equally. A response time is only flagged if it's more than 5% slower (10% for main thread time) and the 95% confidence interval rules out no change.\n- Flags an average slowdown of 2% or more across all the pages, so that we notice changes to shared code that slow every page down a little. This is much steadier than any single page: it stayed within 0.9% across 9 runs on this PR where nothing had changed.\n- Stubs the BFF's navigation config response. Pages request this even when running locally, and waiting for it hid most of the rendering time.\n- Adds a workflow that runs the benchmark when the `benchmark` label is added, and again on each push while the label is on. The server and browser checks run in separate jobs at the same time, so that we get the results sooner. They only have read access to the repo and don't use any secrets, so that they're safe to run on forks.\n- Adds a separate job that posts the results as a PR comment and updates it on each run. This is the only job with write access, and it doesn't run any code from the PR. Forks only get the results in the workflow's summary.\n- Adds `./benchmark` to `yarn test:lint`.\n\nTesting\n======\nIt's run 10 times on this PR without reporting any regressions, which is what we'd expect as the PR doesn't change the app. The thresholds may still need adjusting once we've used it on more PRs. Locally, with an earlier version that covered 14 pages (28 timings):\n\n- Comparing `latest` with itself reported no regressions, with 1 of 28 timings inconclusive.\n- Adding around 1.5 ms of work per page and 3 KB of JS was flagged in 27 of 28 timings, and on all 8 pages that load the JS.\n\nAnd with the current browser checks:\n\n- Adding a slow script, extra requests, an image and a late layout change was flagged on all 5 pages loaded in Chrome.\n\n1. Open the latest `Simorgh CI - Benchmark` run on this PR and confirm that it passed.\n2. Check that the [benchmark comment](https://github.com/bbc/simorgh/pull/14933#issuecomment-8235896115) shows the server rendering, page weight, browser and build output tables, with no regressions.\n3. Push a commit, or remove the `benchmark` label and add it again, and confirm that the same comment is updated.\n4. Add a different label and confirm that the benchmark job is skipped.\n\nTo run it locally, follow the [Benchmarks section of the README](https://github.com/bbc/simorgh/blob/amoore108-pr-benchmark-suite/README.md#benchmarks).\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n\n\n\n\n\n",
+ "comments": [],
+ "files": [
+  {
+   "name": ".github/workflows/simorgh-benchmark.yml",
+   "added": 171,
+   "removed": 0
+  },
+  {
+   "name": "README.md",
+   "added": 14,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/.eslintrc.cjs",
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/browser.ts",
+   "added": 260,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/config.ts",
+   "added": 64,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/index.ts",
+   "added": 198,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/package.json",
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/report.ts",
+   "added": 467,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/reportCpuUsage.ts",
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/servers.ts",
+   "added": 161,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/sizes.ts",
+   "added": 66,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/stats.ts",
+   "added": 109,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/tsconfig.json",
+   "added": 9,
+   "removed": 0
+  },
+  {
+   "name": "benchmark/types.ts",
+   "added": 42,
+   "removed": 0
+  },
+  {
+   "name": "package.json",
+   "added": 2,
+   "removed": 1
+  }
+ ]
+}

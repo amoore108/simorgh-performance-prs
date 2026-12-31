@@ -12,13 +12,13 @@ The filters, sort order and search are kept in the URL, so you can copy it to sh
 
 ## Updating it
 
-`.github/workflows/update.yml` runs `update.py` once a day. It:
+Once a day, a Claude scheduled task starts the "Daily update" workflow in `.github/workflows/update.yml`, which runs `update.py`. It:
 
 - updates pull requests on the list that have been merged, closed, reopened or taken out of draft
 - marks merged ones as reverted when the revert was made with GitHub's Revert button
 - puts every new pull request, apart from ones by bots, and any other possible reverts, in the `review` list in `data.json`
 
-A Claude scheduled task then reads the ones in `review`, adds those that belong and pushes to `main`. [REVIEW.md](REVIEW.md) has the rules it follows, so change that file to change what gets on the list. The page shows when the last check was, and says so if it was over three days ago.
+When that finishes, the same task reads the ones in `review`, adds those that belong and pushes to `main`. [REVIEW.md](REVIEW.md) has the rules it follows, so change that file to change what gets on the list. The page shows when the last check was, and says so if it was over three days ago.
 
 To run it by hand, run the "Daily update" workflow. `python3 update.py --dry-run` prints what it would collect without changing anything, and needs a `GITHUB_TOKEN`. `tests/` runs before each update.
 
