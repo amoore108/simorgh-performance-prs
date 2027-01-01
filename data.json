@@ -1,7 +1,7 @@
 {
-"checked": "2026-12-31T08:33:08Z",
-"last": 14933,
-"review": [],
+"checked": "2027-01-01T08:26:53Z",
+"last": 14940,
+"review": [{"n": 14934, "why": "new"}, {"n": 14935, "why": "new"}, {"n": 14936, "why": "new"}, {"n": 14937, "why": "new"}, {"n": 14939, "why": "new"}, {"n": 14940, "why": "new"}],
 "rows": [
 {"n": 646, "area": "Page performance", "t": "JavaScript is compressed before it's sent", "m": [{"l": "JavaScript download with Brotli", "c": "Four client bundles together", "b": 406, "a": 108.1, "k": "size", "bl": "406 kB", "al": "108.1 kB"}, {"l": "JavaScript download with gzip", "c": "The same four bundles", "b": 406, "a": 128.4, "k": "size", "bl": "406 kB", "al": "128.4 kB"}], "note": "From a table in the PR's comments.", "s": "merged", "d": "2018-09-19T10:38:05Z", "pr": "Add gzip+brotli and increase perf to 97/100 in lighthouse", "draft": false},
 {"n": 14674, "area": "Page performance", "t": "Most Read pages stop loading a crypto polyfill", "m": [{"l": "JavaScript on the home page", "c": "/pidgin, uncompressed", "b": 1767.5, "a": 1346, "k": "size", "bl": "1,768 KB", "al": "1,346 KB"}, {"l": "JavaScript on the Most Read page", "c": "/pidgin/popular/read, uncompressed", "b": 1774.9, "a": 1353.5, "k": "size", "bl": "1,775 KB", "al": "1,354 KB"}], "note": "", "s": "merged", "d": "2026-11-18T09:33:13Z", "pr": "perf: Exclude crypto-browserify polyfill from the client bundle", "draft": false},

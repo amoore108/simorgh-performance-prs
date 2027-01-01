@@ -1,0 +1,28 @@
+{
+ "number": 14934,
+ "title": "test: Add deliberate regressions to try out the benchmark",
+ "state": "closed",
+ "draft": true,
+ "created_at": "2026-12-31T09:16:04Z",
+ "closed_at": "2026-12-31T09:21:59Z",
+ "merged_at": null,
+ "body": "> [!NOTE]\n> This is a throwaway PR to test the benchmark in #14933. It makes our pages slower on purpose, so please don't merge or review it. I'll close it once the benchmark has run.\n\nSummary\n======\nThe benchmark has only compared identical app code in GitHub Actions so far. This adds some deliberate regressions so that we can check it flags them there too. It's based on the benchmark branch, so the regressions are the only difference.\n\nCode changes\n======\n- Slows down server rendering by around 5% on every page. This should be flagged in the \"All pages\" result.\n- Adds around 12 KB of JS to every canonical and app page.\n- Adds a 200px block to the top of the page after half a second, which should be flagged as layout shift.\n\nTesting\n======\n1. Wait for the `Simorgh CI - Benchmark` run to finish.\n2. Check that its comment flags all three changes.\n",
+ "comments": [],
+ "files": [
+  {
+   "name": "ws-nextjs-app/pages/_app.page.tsx",
+   "added": 2,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/pages/_document.page.tsx",
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/utilities/benchmarkTest.tsx",
+   "added": 22,
+   "removed": 0
+  }
+ ]
+}

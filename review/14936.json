@@ -1,0 +1,93 @@
+{
+ "number": 14936,
+ "title": "Add analytics tracking to the At a Glance box",
+ "state": "open",
+ "draft": false,
+ "created_at": "2026-12-31T10:37:55Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Resolves JIRA: [WS-3769](https://bbc.atlassian.net/browse/WS-3769)\n\nSummary\n======\nTrack views of the At a Glance (Gist) box and clicks on its editorial links on canonical article pages to help assess engagement. A view requires five continuous seconds at least 50% visible.\n\nCode changes\n======\n- Register canonical Gist views and individual link clicks using the existing Simorgh analytics hooks and the `gist` component name.\n- Extend the view hook with an optional duration, preserving the one-second default for other components.\n- Pass tracking to editorial links, including links within inline language blocks, without changing styling.\n- Add coverage for timing, event payloads, disabled tracking, canonical link clicks and Lite exclusion.\n- **Scope limitations:** Lite and AMP component tracking are not implemented. Middle-button tracking is deferred. Live analytics capture has not been verified.\n\nTesting\n======\n1. `PATH=\"$HOME/.nvm/versions/node/v24.22.3/bin:$PATH\" SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN=http://localhost:7081 SIMORGH_PUBLIC_STATIC_ASSETS_PATH=/ CI=true yarn test:unit:ci --maxWorkers=2 --workerIdleMemoryLimit=512MB` — passed: 516 suites, 7,943 tests; 18 skipped.\n2. `PATH=\"$HOME/.nvm/versions/node/v24.22.3/bin:$PATH\" CI=true yarn --cwd ws-nextjs-app test --maxWorkers=2 --workerIdleMemoryLimit=512MB` — passed: 92 suites, 871 tests; 1 skipped.\n3. `PATH=\"$HOME/.nvm/versions/node/v24.22.3/bin:$PATH\" yarn --cwd ws-nextjs-app build:local` — passed, with an existing browserslist export warning.\n4. `PATH=\"$HOME/.nvm/versions/node/v24.22.3/bin:$PATH\" SIMORGH_PUBLIC_STATIC_ASSETS_ORIGIN=http://localhost:7081 SIMORGH_PUBLIC_STATIC_ASSETS_PATH=/ NODE_OPTIONS=--experimental-vm-modules yarn jest src/app/legacy/containers/Gist/index.client.test.jsx src/app/legacy/containers/Gist/index.test.jsx --runInBand` — passed: 2 suites, 15 tests, including canonical click tracking.\n5. `PATH=\"$HOME/.nvm/versions/node/v24.22.3/bin:$PATH\" yarn eslint src/app/legacy/containers/Gist/index.client.test.jsx` and `git diff --check` — passed.\n6. An earlier root TypeScript check failed with three unrelated errors in AccountHeader stories, LiteSwitch stories and ThemeProvider tests; the Next production build's TypeScript stage passed.\n7. Browser testing, full integration tests and live analytics capture were not performed. To verify manually, open a canonical article containing Gist, observe the `gist` view event after five seconds in view, then click an editorial link and inspect the `gist` select event and destination URL.\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n- [At a Glance Storybook example](https://latest--5d28eb3fe163f6002046d6fa.chromatic.com/?path=/story/containers-gist--at-a-glance&globals=viewport.value:mobile2)\n\n[WS-3769]: https://bbc.atlassian.net/browse/WS-3769?atlOrigin=eyJpIjoiNWRkNTljNzYxNjVmNDY3MDlhMDU5Y2ZhYzA5YTRkZjUiLCJwIjoiZ2l0aHViLWNvbS1KU1cifQ",
+ "comments": [
+  "Fixed in 4a399c4342. Gist memoizes the renderer mapping, and its nested list renderer is created with that mapping rather than on each text render. The regression test focuses an editorial link and verifies the same DOM node retains focus both when visibility changes and when the five-second view fires.",
+  "Fixed in 4a399c4342. The view hook now omits Lite tracking attributes when eventTracking is disabled or gist is excluded. Added server-rendered Lite regression cases for both settings; neither emits view or duration attributes.",
+  "Fixed in 4a399c4342. The click handler only prevents default navigation or explicitly redirects for unmodified left clicks. Ctrl-click, Cmd-click, Shift-click and middle-click retain native navigation while recording analytics. Added regression tests checking the event payload, defaultPrevented and absence of an explicit redirect.",
+  "Fixed in 4a399c4342 for both Lite and canonical custom-duration tracking. The five-second timer now requires at least 50% visibility and resets when the ratio drops below that threshold, even while isIntersecting remains true. Regression tests cover 100% → 25% → 50% and require a fresh five seconds before sending. Existing default-duration behavior is unchanged.",
+  "Fixed in 4a399c4342. Static click attributes now respect the component tracking toggle. Added Lite regression cases for disabled eventTracking and excluded gist, verifying that editorial links still render without click tracking attributes.",
+  "Agreed that the synthetic middle-button click test was misleading; removed it in 1dcf25cec2. We’re deferring auxclick tracking: middle-button tracking was not previously supported and is outside the agreed scope of this change.",
+  "Fixed in 1dcf25cec2. The Live-link tracker deduplicates calls for the same click event, so the Gist click handler and UrlLinkBlock cannot emit twice. Added composed Gist tests for enabled and excluded Gist tracking, native modified navigation, and separate subsequent clicks.",
+  "Fixed in 1dcf25cec2. Custom-duration tracking now uses the latest visibility state per target and resets the timer on an intervening exit, including when the same callback ends back in view. Added tests for batches ending below the threshold and exiting then re-entering.",
+  "Correction to my earlier reply: middle-button activation is not tracked by the onClick handler in current browsers, which use auxclick. We removed the synthetic middle-button test and are deferring auxclick support; the Ctrl/Cmd/Shift-click fix remains in place."
+ ],
+ "files": [
+  {
+   "name": "src/app/components/LivePagePromoExperiment/useLiveLinkTracker.ts",
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/UrlLinkBlock/index.client.test.tsx",
+   "added": 4,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/UrlLinkBlock/index.test.tsx",
+   "added": 5,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/UrlLinkBlock/index.tsx",
+   "added": 10,
+   "removed": 2
+  },
+  {
+   "name": "src/app/hooks/useClickTrackerHandler/index.client.test.jsx",
+   "added": 37,
+   "removed": 0
+  },
+  {
+   "name": "src/app/hooks/useClickTrackerHandler/index.jsx",
+   "added": 5,
+   "removed": 7
+  },
+  {
+   "name": "src/app/hooks/useViewTracker/getIntersectionObserver/index.ts",
+   "added": 16,
+   "removed": 0
+  },
+  {
+   "name": "src/app/hooks/useViewTracker/index.test.tsx",
+   "added": 94,
+   "removed": 0
+  },
+  {
+   "name": "src/app/hooks/useViewTracker/index.tsx",
+   "added": 22,
+   "removed": 4
+  },
+  {
+   "name": "src/app/legacy/containers/BulletedList/index.jsx",
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "name": "src/app/legacy/containers/BulletedListItem/index.jsx",
+   "added": 9,
+   "removed": 4
+  },
+  {
+   "name": "src/app/legacy/containers/Gist/index.client.test.jsx",
+   "added": 111,
+   "removed": 0
+  },
+  {
+   "name": "src/app/legacy/containers/Gist/index.jsx",
+   "added": 65,
+   "removed": 21
+  },
+  {
+   "name": "src/app/legacy/containers/Gist/index.test.jsx",
+   "added": 244,
+   "removed": 3
+  }
+ ]
+}
