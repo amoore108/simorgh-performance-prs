@@ -1,7 +1,7 @@
 {
 "checked": "2027-01-02T11:26:56Z",
 "last": 14942,
-"review": [{"n": 13535, "why": "figures"}, {"n": 13563, "why": "figures"}, {"n": 14320, "why": "figures"}, {"n": 14510, "why": "figures"}, {"n": 14810, "why": "figures"}, {"n": 14858, "why": "figures"}, {"n": 14931, "why": "figures"}, {"n": 14942, "why": "figures"}],
+"review": [],
 "seen": {"13535": "0b91c8ad437e", "13563": "7c4c839ce9e8", "14320": "7de0bd9d4a2d", "14510": "b01d118ee38c", "14810": "e00658ff995a", "14858": "f3966c8a13e3", "14931": "5ae1d076d5f4", "14942": "c86b37b51034"},
 "rows": [
 {"n": 646, "area": "Page performance", "t": "JavaScript is compressed before it's sent", "m": [{"l": "JavaScript download with Brotli", "c": "Four client bundles together", "b": 406, "a": 108.1, "k": "size", "bl": "406 kB", "al": "108.1 kB"}, {"l": "JavaScript download with gzip", "c": "The same four bundles", "b": 406, "a": 128.4, "k": "size", "bl": "406 kB", "al": "128.4 kB"}], "note": "From a table in the PR's comments.", "s": "merged", "d": "2018-09-19T10:38:05Z", "pr": "Add gzip+brotli and increase perf to 97/100 in lighthouse", "draft": false},
