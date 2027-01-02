@@ -180,8 +180,7 @@ footer p+p{margin-top:8px}
 <p>They're the authors' own, from PR descriptions, comments and screenshots. Nothing was re-run. If the author gave a range, the middle of it is used. PRs that don't give both a before and an after figure say "No figures given".</p>
 <h3>How gains are worked out</h3>
 <dl>
-<dt>Size, time and memory</dt><dd>Before divided by after, so 100 kB to 50 kB is 2.0× smaller. Gains under 1.1× are shown as a percentage.</dd>
-<dt>Counts</dt><dd>The percentage drop, so 50 requests to 40 is 20% fewer.</dd>
+<dt>Size, time, memory and counts</dt><dd>How much was saved, as a share of the before figure. So 100 kB to 50 kB is 50% smaller, and 10 s to 4 s is 60% faster.</dd>
 <dt>Lighthouse scores</dt><dd>The change in points, out of 100.</dd>
 <dt>Anything that got worse</dt><dd>The percentage increase, or points lost, in red.</dd>
 </dl>
@@ -198,10 +197,9 @@ const links=s=>esc(s).replace(/(^|[^&\w])#(\d{3,5})\b/g,(m,a,n)=>`${a}<a style="
 const words={size:['smaller','larger'],time:['faster','slower'],count:['fewer','more'],mem:['less','more']};
 const ratio=m=>m.b/m.a;
 const worse=m=>m.k=='score'?m.a<m.b:m.a>m.b;
-const gain=m=>{if(m.k=='score')return `${m.a>m.b?'+':'−'}${Math.abs(m.a-m.b)} points`;const x=ratio(m),[good,bad]=words[m.k];
-if(x<1){const p=(m.a/m.b-1)*100;return `${p<10?p.toFixed(1):Math.round(p)}% ${bad}`}
-if(m.k=='count')return `${Math.min(99,Math.round((1-m.a/m.b)*100))}% ${good}`;
-return `${x>=9.95?Math.round(x)+'×':x>=1.095?x.toFixed(1)+'×':((1-m.a/m.b)*100).toFixed(1)+'%'} ${good}`};
+const gain=m=>{if(m.k=='score')return `${m.a>m.b?'+':'−'}${Math.abs(m.a-m.b)} points`;const [good,bad]=words[m.k],p=Math.abs(1-m.a/m.b)*100;
+// Never rounds up to 100%, which would mean nothing was left.
+return `${p<1?p.toFixed(1):m.a&&m.a<m.b?Math.min(99,Math.round(p)):Math.round(p)}% ${m.a<m.b?good:bad}`};
 const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const name={merged:'Merged',open:'Open',closed:'Closed'};
 const means={merged:'Added to Simorgh',open:'Still in progress',closed:'Never merged'};
