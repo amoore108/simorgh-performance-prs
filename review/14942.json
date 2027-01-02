@@ -1,0 +1,178 @@
+{
+ "number": 14942,
+ "title": "perf: Reduce the CPU time needed to render pages on the server",
+ "state": "open",
+ "draft": true,
+ "created_at": "2027-01-02T11:12:25Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Resolves JIRA: N/A\n\nSummary\n======\nOur server repeats a lot of work on every request, and some of it is never used. This removes that work, so that pages take less CPU time to render. Pages should look and behave exactly the same.\n\nUsing the benchmark from #14933 on my machine, response times were around 25% faster on average across 15 pages:\n\n| Page | Canonical | Lite | AMP | App |\n| --- | --- | --- | --- | --- |\n| Article (Pidgin) | 12.4 → 11.2 ms (9%) | 16.4 → 10.5 ms (36%) | 15.5 → 9.2 ms (41%) | 9.0 → 8.4 ms (6%) |\n| Long article (Hindi) | 22.6 → 20.8 ms (6%) | 24.8 → 18.1 ms (27%) | 23.0 → 16.0 ms (30%) | 17.9 → 16.8 ms (7%) |\n| Home (Hindi) | 21.0 → 17.3 ms (18%) | 24.9 → 15.5 ms (38%) | - | - |\n| Live (Pidgin) | 8.8 → 8.0 ms (9%) | 13.1 → 7.3 ms (43%) | - | 8.0 → 7.4 ms (6%) |\n| Topic (Pidgin) | 7.3 → 6.3 ms (13%) | 12.6 → 6.4 ms (49%) | - | - |\n\nThese are only useful for comparing before and after, not for predicting production. The browser checks found no change, and canonical pages load around 0.5 KB more JS (gzipped).\n\n> [!NOTE]\n> This overlaps with #14857 and #14858 (AMP and Lite CSS) and #14864 (timestamps), so whichever is merged later will probably have conflicts.\n\nCode changes\n======\nEach of these is its own commit, so they can be reviewed or reverted separately.\n\n- Parses each built stylesheet once for AMP and Lite, rather than on every request. Unused rules are still removed per page. A stylesheet that can't be parsed is now inlined whole on its own, rather than turning this off for all of them.\n- Only builds view tracking URLs on Lite, and click tracking URLs before hydration on non-AMP pages, as nothing reads them elsewhere. Related topic links are now their own component, so that we don't build a URL for topics that aren't shown.\n- Stops building promo srcsets on Lite, as it doesn't show images.\n- Builds each theme, and the promo and navigation styles that only depend on it, once rather than for every element. Adds `oncePerTheme` for this.\n- Builds the legacy `Grid` styles once per layout, as pages repeat the same few.\n- Updates `getEnvConfig` to only read the variables that are used, as it read around 20 each time to return one.\n- Parses each timestamp once rather than three times. The current year check now uses Moment rather than Temporal, which gave the same year for every service's timezone around each new year from 2000 to 2035.\n- Returns relative links from `makeRelativeUrlPath` straight away, as trying to parse them always threw an error.\n\nThe two Navigation snapshots only change in a class name, which is generated from the contents of the file.\n\nTesting\n======\nI compared the HTML of 1,550 local URLs before and after. 640 of them are error pages in both. The only difference, other than generated class names, was the order of two attributes on related topic links.\n\n1. Visit `http://localhost:7081/pidgin` and confirm that the promos, related topic links, timestamps and navigation look the same as on `latest`.\n2. Click a promo and a related topic link, and check in the Network tab that each sends a click event.\n3. Visit `http://localhost:7081/pidgin.lite` and confirm that the page is styled correctly and has no promo images. Click a promo and confirm that it's still tracked.\n4. Visit `http://localhost:7081/pidgin/articles/ce9wk6glg4lo` and its `.amp`, `.app` and `.lite` versions, and confirm that the layout and styling look the same as on `latest`.\n5. Visit `http://localhost:7081/pidgin/live/c7p765ynk9qt` and its `.lite` version, and confirm that the page looks the same as on `latest`.\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n\n",
+ "comments": [],
+ "files": [
+  {
+   "name": "src/app/components/Curation/CurationPromo/index.styles.ts",
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "name": "src/app/components/Curation/CurationPromo/index.tsx",
+   "added": 6,
+   "removed": 19
+  },
+  {
+   "name": "src/app/components/Curation/HierarchicalGrid/index.styles.tsx",
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "name": "src/app/components/Curation/HierarchicalGrid/index.tsx",
+   "added": 35,
+   "removed": 30
+  },
+  {
+   "name": "src/app/components/Curation/HighImpactPromo/index.tsx",
+   "added": 34,
+   "removed": 13
+  },
+  {
+   "name": "src/app/components/Curation/RelatedTopicLink/index.tsx",
+   "added": 39,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/Image/index.styles.tsx",
+   "added": 3,
+   "removed": 2
+  },
+  {
+   "name": "src/app/components/Navigation/__snapshots__/index.amp.test.tsx.snap",
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/Navigation/__snapshots__/index.canonical.test.tsx.snap",
+   "added": 1,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/ThemeProvider/oncePerTheme.test.ts",
+   "added": 31,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/ThemeProvider/oncePerTheme.ts",
+   "added": 28,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/ThemeProvider/withThemeProvider.tsx",
+   "added": 37,
+   "removed": 15
+  },
+  {
+   "name": "src/app/components/TimestampContainer/index.tsx",
+   "added": 8,
+   "removed": 4
+  },
+  {
+   "name": "src/app/hooks/useClickTrackerHandler/index.jsx",
+   "added": 5,
+   "removed": 5
+  },
+  {
+   "name": "src/app/hooks/useViewTracker/index.tsx",
+   "added": 5,
+   "removed": 6
+  },
+  {
+   "name": "src/app/legacy/components/Promo/a.jsx",
+   "added": 26,
+   "removed": 26
+  },
+  {
+   "name": "src/app/legacy/components/Promo/body.jsx",
+   "added": 11,
+   "removed": 5
+  },
+  {
+   "name": "src/app/legacy/components/Promo/heading.jsx",
+   "added": 13,
+   "removed": 7
+  },
+  {
+   "name": "src/app/legacy/components/Promo/image.jsx",
+   "added": 13,
+   "removed": 16
+  },
+  {
+   "name": "src/app/legacy/psammead/psammead-grid/src/index.jsx",
+   "added": 39,
+   "removed": 7
+  },
+  {
+   "name": "src/app/legacy/psammead/psammead-navigation/src/index.jsx",
+   "added": 27,
+   "removed": 18
+  },
+  {
+   "name": "src/app/lib/utilities/getEnvConfig/index.ts",
+   "added": 72,
+   "removed": 29
+  },
+  {
+   "name": "src/app/lib/utilities/makeRelativeUrlPath/index.js",
+   "added": 3,
+   "removed": 0
+  },
+  {
+   "name": "src/app/lib/utilities/makeRelativeUrlPath/index.test.js",
+   "added": 7,
+   "removed": 0
+  },
+  {
+   "name": "src/app/lib/utilities/timestamp/README.md",
+   "added": 6,
+   "removed": 2
+  },
+  {
+   "name": "src/app/lib/utilities/timestamp/index.ts",
+   "added": 17,
+   "removed": 12
+  },
+  {
+   "name": "ws-nextjs-app/docs/amp-lite-css-extraction.md",
+   "added": 10,
+   "removed": 6
+  },
+  {
+   "name": "ws-nextjs-app/utilities/getAmpLiteCss/index.test.ts",
+   "added": 17,
+   "removed": 4
+  },
+  {
+   "name": "ws-nextjs-app/utilities/getAmpLiteCss/index.ts",
+   "added": 37,
+   "removed": 31
+  },
+  {
+   "name": "ws-nextjs-app/utilities/treeshakeCssCustomProperties/index.ts",
+   "added": 24,
+   "removed": 34
+  },
+  {
+   "name": "ws-nextjs-app/utilities/treeshakeCssModuleRules/compileStylesheet.ts",
+   "added": 175,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/utilities/treeshakeCssModuleRules/index.test.ts",
+   "added": 41,
+   "removed": 12
+  },
+  {
+   "name": "ws-nextjs-app/utilities/treeshakeCssModuleRules/index.ts",
+   "added": 84,
+   "removed": 157
+  }
+ ]
+}
