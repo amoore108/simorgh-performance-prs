@@ -1,0 +1,57 @@
+{
+ "number": 14810,
+ "title": "Defer media player scripts until playback",
+ "state": "open",
+ "draft": false,
+ "created_at": "2026-12-11T18:53:57Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Resolves JIRA: N/A\n\nSummary\n======\nAvoid downloading media player scripts while a placeholder is visible for first-time consumers. Visitors who have previously played media preload the scripts on later visits, anticipating another play without automatically starting playback.\n\n**JavaScript impact:** On an uncached page with a placeholder, this defers **8,366 bytes (8.4 kB gzip)** of RequireJS until activation for users without the prior-play flag. Measured from the live script response on 15 December 2026. Bump itself measured **40,781 bytes (40.8 kB gzip)** but was already requested only after activation in the baseline, so it is not an additional first-visit saving. For returning consumers with personalisation consent, this PR preloads Bump as well, potentially adding that 40.8 kB to the initial download when it is not cached, in exchange for faster readiness if they play. Actual transfer savings depend on caching, consent, page composition and playback; the portrait carousel still preloads RequireJS. These figures are individual script response sizes, not an end-to-end page measurement.\n\nCode changes\n======\n- Load and configure RequireJS and Bump after placeholder activation, sharing an existing or in-flight script across players.\n- Record `simorgh_has_played_media=true` in localStorage on the player's `playing` event. Read and write this binary preference only with personalisation consent; storage failures are logged without preventing playback.\n- Warm both modules for returning consumers while keeping the placeholder visible. Share the script-loading lifecycle between preloading and activation, including activation during an in-flight download.\n- Preserve immediate loading for players without placeholders and leave the portrait carousel preloader unchanged.\n- Cover consumption preferences, consent, storage failures, activation, shared loading, ads, analytics, AMP and Lite behavior.\n\nTesting\n======\n1. `yarn eslint --max-warnings 0 src/app/components/MediaLoader/index.tsx src/app/components/MediaLoader/index.test.tsx src/app/components/MediaLoader/loadBump.ts src/app/components/MediaLoader/mediaConsumption.ts src/app/components/MediaLoader/types.ts src/global.d.ts` - passed.\n2. `yarn jest src/app/components/MediaLoader/index.test.tsx src/app/components/PortraitVideoCarousel/index.test.tsx src/app/components/PortraitVideoModal/index.test.tsx --runInBand --silent --selectProjects='Unit Tests'` - passed (82 tests).\n3. `npx tsc --noEmit -p tsconfig.json --pretty false --declaration false --incremental false` - passed. Default declaration checking previously reported an unrelated existing `SkipLinkWrapperProps` error.\n4. Real-device playback and autoplay have not been verified.\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n- N/A",
+ "comments": [
+  {
+   "updated": "2026-12-12T11:10:13Z",
+   "body": "Fixed in c79fb6fe58. A failed deferred download now restores each activated player's play placeholder, so the same player can retry rather than remaining blank. Added a regression test that fails a shared download, retries both affected players, and verifies both initialise and load successfully."
+  },
+  {
+   "updated": "2026-12-12T11:10:13Z",
+   "body": "Fixed in c79fb6fe58. Failed-script removal is now attached to the download independently of component subscriptions and survives their cleanup. Added a regression test that unmounts the last waiting player, fails the download, then activates a later player and verifies it loads successfully using a fresh script."
+  }
+ ],
+ "files": [
+  {
+   "name": "src/app/components/MediaLoader/README.md",
+   "added": 6,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/MediaLoader/index.test.tsx",
+   "added": 489,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/MediaLoader/index.tsx",
+   "added": 65,
+   "removed": 6
+  },
+  {
+   "name": "src/app/components/MediaLoader/loadBump.ts",
+   "added": 83,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/MediaLoader/mediaConsumption.ts",
+   "added": 24,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/MediaLoader/types.ts",
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "name": "src/global.d.ts",
+   "added": 7,
+   "removed": 2
+  }
+ ]
+}

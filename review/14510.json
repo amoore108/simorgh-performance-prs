@@ -1,0 +1,315 @@
+{
+ "number": 14510,
+ "title": "perf: Enable React Compiler in Next.js",
+ "state": "open",
+ "draft": true,
+ "created_at": "2026-10-19T10:04:09Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Summary\n======\nEnable React Compiler in the Next.js app so eligible components and hooks can reuse previous work instead of repeating it on every render. \n\nThis should be a very passive change, not requiring additional effort to write components. The idea is that the compiler will help 'auto-memoise' components, so having to use the likes of `useMemo` and `useCallback` shouldn't be needed as the compiler will handle that for you.\n\nYou can read more about the [React Compiler here](https://react.dev/learn/react-compiler/introduction).\n\nYou can opt-out of the React Compiler using the `use no memo` directive at the top of components and hooks: [React Compiler escape hatch](https://react.dev/reference/react-compiler/directives/use-no-memo) but this should be used sparingly, if at all.\n\nSimilarly, you can add 'overrides' to the `eslintrc` file to ignore or change the level of error for compiler rules. This too should be used very sparingly.\n\nIf code breaks one of the compiler's rules, ESLint reports it as an error from the `react-hooks` plugin. For example, calling `setState` synchronously inside an effect produces:\n\n```\nsrc/app/hooks/useActionTooltip/index.ts\n  24:23  error  Error: Calling setState synchronously within an effect can trigger cascading renders\n\nEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\n* Update external systems with the latest state from React.\n* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\n\nCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\n\n  22 |\n  23 |   useEffect(() => {\n> 24 |     if (actionResult) setIsTooltipVisible(true);\n     |                       ^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect\n  25 |   }, [actionResult]);\n  26 |  react-hooks/set-state-in-effect\n```\n\nThe fix is usually to derive the value during render, or to move the work into an event handler, rather than to disable the rule.\n\nCode changes\n======\n- Enable the supported top-level `reactCompiler: true` Next.js option.\n- Add `babel-plugin-react-compiler` dependency. Required to allow the compiler to work.\n- Update various components to 'satisfy' the React Compiler and adds tests around the new behaviour to ensure they behave as expected under the new compiler\n\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n- [Next.js React Compiler configuration](https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler)\n- [React Compiler](https://react.dev/learn/react-compiler/introduction)\n\n\n",
+ "comments": [
+  {
+   "updated": "2026-10-22T07:45:29Z",
+   "body": "This override is due to the sticky nav we're currently testing. It has a lot of state management which works for test purposes, but will need refactored to satisfy the compiler. Don't want to do that here in this piece of work as its code thats still under development."
+  },
+  {
+   "updated": "2026-12-02T08:17:52Z",
+   "body": "Fixed in ccaf4a1dae: `navigator.standalone` is now evaluated regardless of fullscreen state; only the display-mode media queries are held during native fullscreen. Added a test for mounting during video fullscreen in iOS standalone."
+  },
+  {
+   "updated": "2026-12-02T08:17:54Z",
+   "body": "Fixed in ccaf4a1dae: removed the early return so `userChoice` is always awaited (and any rejection caught); `onPromptShown` and later callbacks/state updates remain guarded by `session.active`. Added a test covering unmount during the prompt with a rejecting `userChoice`."
+  },
+  {
+   "updated": "2026-12-02T08:17:56Z",
+   "body": "Not reproducible: `react-hooks/set-state-in-effect` is enabled (confirmed via `eslint --print-config`), but `eslint src/app/hooks/useHydrationDetection/index.tsx` passes and CI is green. A one-off `setState` in a mount-only effect isn't flagged, so no change is needed here."
+  }
+ ],
+ "files": [
+  {
+   "name": ".eslintrc.js",
+   "added": 10,
+   "removed": 2
+  },
+  {
+   "name": ".yarn/cache/@babel-helper-string-parser-npm-7.29.15-58c9032885-f47627415e.zip",
+   "added": 0,
+   "removed": 0
+  },
+  {
+   "name": ".yarn/cache/@babel-types-npm-7.29.15-c461d07a10-8500f1961d.zip",
+   "added": 0,
+   "removed": 0
+  },
+  {
+   "name": ".yarn/cache/babel-plugin-react-compiler-npm-1.0.0-5beba4221c-51358f4da7.zip",
+   "added": 0,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components-webcore/SportDataHeader/head-to-head-v2/components/fixture-time.tsx",
+   "added": 5,
+   "removed": 8
+  },
+  {
+   "name": "src/app/components-webcore/SportDataHeader/head-to-head-v2/components/head-to-head-header.tsx",
+   "added": 5,
+   "removed": 7
+  },
+  {
+   "name": "src/app/components-webcore/SportDataHeader/head-to-head-v2/components/tests/localised-fixture.test.tsx",
+   "added": 108,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/Curation/Subhead/index.test.tsx",
+   "added": 64,
+   "removed": 39
+  },
+  {
+   "name": "src/app/components/Curation/Subhead/index.tsx",
+   "added": 8,
+   "removed": 9
+  },
+  {
+   "name": "src/app/components/MediaLoader/index.test.tsx",
+   "added": 58,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/MediaLoader/index.tsx",
+   "added": 5,
+   "removed": 6
+  },
+  {
+   "name": "src/app/components/PortraitVideoModal/index.test.tsx",
+   "added": 96,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/PortraitVideoModal/index.tsx",
+   "added": 3,
+   "removed": 1
+  },
+  {
+   "name": "src/app/components/RelatedContentSection/index.tsx",
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "name": "src/app/components/SaveArticleButton/index.test.tsx",
+   "added": 48,
+   "removed": 8
+  },
+  {
+   "name": "src/app/contexts/AccountContext/index.test.tsx",
+   "added": 24,
+   "removed": 2
+  },
+  {
+   "name": "src/app/contexts/AccountContext/index.tsx",
+   "added": 2,
+   "removed": 13
+  },
+  {
+   "name": "src/app/contexts/AppOptimizelyProvider/index.client.test.tsx",
+   "added": 28,
+   "removed": 0
+  },
+  {
+   "name": "src/app/contexts/ReverbParamsContext/getEnrichedArticleATIData/index.test.ts",
+   "added": 18,
+   "removed": 11
+  },
+  {
+   "name": "src/app/contexts/ReverbParamsContext/getEnrichedArticleATIData/index.ts",
+   "added": 15,
+   "removed": 14
+  },
+  {
+   "name": "src/app/contexts/ReverbParamsContext/getEnrichedHomePageATIData/index.test.ts",
+   "added": 12,
+   "removed": 22
+  },
+  {
+   "name": "src/app/contexts/ReverbParamsContext/getEnrichedHomePageATIData/index.ts",
+   "added": 12,
+   "removed": 12
+  },
+  {
+   "name": "src/app/contexts/ReverbParamsContext/index.test.tsx",
+   "added": 360,
+   "removed": 2
+  },
+  {
+   "name": "src/app/contexts/ReverbParamsContext/index.tsx",
+   "added": 73,
+   "removed": 10
+  },
+  {
+   "name": "src/app/hooks/useActionTooltip/index.ts",
+   "added": 8,
+   "removed": 7
+  },
+  {
+   "name": "src/app/hooks/useAdroidDetection/index.test.tsx",
+   "added": 22,
+   "removed": 1
+  },
+  {
+   "name": "src/app/hooks/useAdroidDetection/index.tsx",
+   "added": 3,
+   "removed": 8
+  },
+  {
+   "name": "src/app/hooks/useImageColour/hook.test.js",
+   "added": 200,
+   "removed": 0
+  },
+  {
+   "name": "src/app/hooks/useImageColour/index.js",
+   "added": 75,
+   "removed": 30
+  },
+  {
+   "name": "src/app/hooks/useIsPWA/index.test.tsx",
+   "added": 226,
+   "removed": 9
+  },
+  {
+   "name": "src/app/hooks/useIsPWA/index.tsx",
+   "added": 47,
+   "removed": 32
+  },
+  {
+   "name": "src/app/hooks/useLocation/index.test.tsx",
+   "added": 58,
+   "removed": 21
+  },
+  {
+   "name": "src/app/hooks/useLocation/index.tsx",
+   "added": 14,
+   "removed": 19
+  },
+  {
+   "name": "src/app/hooks/useOperaMiniDetection/index.jsx",
+   "added": 3,
+   "removed": 9
+  },
+  {
+   "name": "src/app/hooks/useOperaMiniDetection/index.test.jsx",
+   "added": 18,
+   "removed": 0
+  },
+  {
+   "name": "src/app/hooks/useOptimizelyScrollDepth/index.test.tsx",
+   "added": 54,
+   "removed": 4
+  },
+  {
+   "name": "src/app/hooks/useOptimizelyScrollDepth/index.tsx",
+   "added": 13,
+   "removed": 31
+  },
+  {
+   "name": "src/app/hooks/usePWAInstallPrompt/index.test.tsx",
+   "added": 219,
+   "removed": 40
+  },
+  {
+   "name": "src/app/hooks/usePWAInstallPrompt/index.ts",
+   "added": 30,
+   "removed": 32
+  },
+  {
+   "name": "src/app/hooks/usePolling/index.test.ts",
+   "added": 146,
+   "removed": 12
+  },
+  {
+   "name": "src/app/hooks/usePolling/index.ts",
+   "added": 13,
+   "removed": 3
+  },
+  {
+   "name": "src/app/legacy/components/Promo/index.test.jsx",
+   "added": 4,
+   "removed": 2
+  },
+  {
+   "name": "src/app/legacy/containers/ArticleTimestamp/translations.stories.jsx",
+   "added": 9,
+   "removed": 2
+  },
+  {
+   "name": "src/app/legacy/containers/PodcastExternalLinks/index.jsx",
+   "added": 7,
+   "removed": 7
+  },
+  {
+   "name": "src/app/legacy/containers/PodcastExternalLinks/index.test.jsx",
+   "added": 40,
+   "removed": 0
+  },
+  {
+   "name": "src/app/legacy/containers/RadioSchedule/Canonical/index.test.jsx",
+   "added": 6,
+   "removed": 4
+  },
+  {
+   "name": "src/app/legacy/psammead/psammead-navigation/src/DropdownNavigation/index.jsx",
+   "added": 10,
+   "removed": 2
+  },
+  {
+   "name": "src/app/legacy/psammead/psammead-navigation/src/DropdownNavigation/index.test.jsx",
+   "added": 52,
+   "removed": 0
+  },
+  {
+   "name": "src/app/pages/ArticlePage/PagePromoSections/TopStoriesSection/index.tsx",
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "name": "src/app/pages/MediaArticlePage/PagePromoSections/LatestMediaSection/index.tsx",
+   "added": 3,
+   "removed": 3
+  },
+  {
+   "name": "src/testHelpers/withTimeMachine.jsx",
+   "added": 29,
+   "removed": 9
+  },
+  {
+   "name": "src/testHelpers/withTimeMachine.test.jsx",
+   "added": 101,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/README.md",
+   "added": 10,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/next.config.js",
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/package.json",
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "name": "ws-nextjs-app/pages/[service]/send/[id]/FormScreen/index.test.tsx",
+   "added": 19,
+   "removed": 40
+  },
+  {
+   "name": "yarn.lock",
+   "added": 27,
+   "removed": 0
+  }
+ ]
+}

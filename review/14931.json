@@ -1,0 +1,28 @@
+{
+ "number": 14931,
+ "title": "Reduce repeated curation scans",
+ "state": "open",
+ "draft": false,
+ "created_at": "2026-12-26T10:51:13Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Resolves JIRA: N/A\n\nSummary\n======\nAvoid repeated curation scans and temporary allocations while rendering homepage and topic curation order.\n\nCode changes\n======\n- Replace per-call curation grouping maps and copied position arrays with one short-circuiting scan.\n- Calculate the homepage's first non-banner index once before rendering.\n- Preserve the existing visual order and accessible markup.\n\nTesting\n======\n1. `NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=4096' yarn test:unit:local --maxWorkers=2 --silent` — passed: 515 suites; 7,929 passed, 18 skipped.\n2. `yarn --cwd ws-nextjs-app test --runInBand` — passed: 92 suites; 871 passed, 1 skipped.\n3. `yarn test:lint` — passed with 0 errors and 111 warnings.\n4. `yarn test:integration` — failed: 126 snapshot mismatches across 67 suites; 34 suites passed. Reported mismatches concern header/navigation link text and URLs. A baseline comparison was not performed, and no curation-specific failure was observed.\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n- N/A",
+ "comments": [],
+ "files": [
+  {
+   "name": "src/app/pages/HomePage/HomePage.tsx",
+   "added": 1,
+   "removed": 2
+  },
+  {
+   "name": "src/app/pages/utils/getNthCurationByStyleAndProminence/index.test.ts",
+   "added": 20,
+   "removed": 0
+  },
+  {
+   "name": "src/app/pages/utils/getNthCurationByStyleAndProminence/index.ts",
+   "added": 22,
+   "removed": 21
+  }
+ ]
+}
