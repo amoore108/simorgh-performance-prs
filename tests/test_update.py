@@ -74,13 +74,50 @@ class New(unittest.TestCase):
         update.update(data, {101: pull(101)}, NOW)
         self.assertEqual(data['review'], [])
 
-    def test_merged_without_figures_is_read_again_once(self):
-        merged = '2027-01-01T10:00:00Z'
-        data, _, _ = run([row(1, 'open'), row(2, 'open', m=[{}]), row(3)],
-                         pull(1, merged=merged), pull(2, merged=merged), pull(3, merged=merged))
-        self.assertEqual(data['review'], [{'n': 1, 'why': 'figures'}])
-        update.update(data, {1: pull(1, merged=merged)}, NOW)
-        self.assertEqual(len(data['review']), 1)
+
+class Figures(unittest.TestCase):
+    def queued(self, data, found, *pulls):
+        watched = update.update(data, {p['number']: p for p in pulls}, NOW)
+        update.queue_changes(data, watched, found)
+        queued, data['review'] = data['review'], []
+        return queued
+
+    def test_read_again_only_when_something_changes(self):
+        data = {'checked': THEN, 'last': 100, 'review': [], 'seen': {'1': 'a', '2': 'b'},
+                'rows': [row(1, 'open', m=[{}]), row(2, 'open'), row(3)]}
+        both = pull(1, state='open'), pull(2, state='open'), pull(3)
+        self.assertEqual(self.queued(data, {1: 'a', 2: 'b'}, *both), [])
+        self.assertEqual(self.queued(data, {1: 'c', 2: 'b'}, *both), [{'n': 1, 'why': 'figures'}])
+        self.assertEqual(self.queued(data, {1: 'c', 2: 'b'}, *both), [])
+
+    def test_checked_one_last_time_when_merged_or_closed(self):
+        data = {'checked': THEN, 'last': 100, 'review': [], 'seen': {'1': 'a', '2': 'b', '3': 'c'},
+                'rows': [row(1, 'open'), row(2, 'open'), row(3, 'open')]}
+        done = pull(1, merged='2027-01-01T10:00:00Z'), pull(2), pull(3, merged='2027-01-01T10:00:00Z')
+        self.assertEqual([i['n'] for i in self.queued(data, {1: 'x', 2: 'y', 3: 'c'}, *done)], [1, 2])
+        self.assertEqual(update.update(data, {p['number']: p for p in done}, NOW), set())
+
+    def test_change_straight_after_being_added_is_noticed(self):
+        data = {'checked': THEN, 'last': 100, 'review': [], 'rows': []}
+        self.assertEqual(self.queued(data, {101: 'a'}, pull(101, state='open')), [{'n': 101, 'why': 'new'}])
+        data['rows'].append(row(101, 'open'))
+        self.assertEqual(self.queued(data, {101: 'b'}, pull(101, state='open')), [{'n': 101, 'why': 'figures'}])
+
+    def test_benchmark_comments(self):
+        def comment(login, kind, body):
+            return {'user': {'login': login, 'type': kind}, 'body': body}
+        marked = update.BENCHMARK + '\n# Benchmark results'
+        self.assertTrue(update.worth_reading(comment('github-actions[bot]', 'Bot', marked)))
+        self.assertTrue(update.worth_reading(comment('someone', 'User', 'Hello')))
+        self.assertFalse(update.worth_reading(comment('github-actions[bot]', 'Bot', 'Coverage')))
+        self.assertFalse(update.worth_reading(comment('other[bot]', 'Bot', marked)))
+
+    def test_rerun_with_the_same_results_is_not_a_change(self):
+        def results(time, commit):
+            body = f'12.4 → {time} ms\n\nMeasured at {commit * 40} in [this workflow run](https://x/{commit}). To re-run'
+            return update.fingerprint('', [{'body': body}])
+        self.assertEqual(results(11.2, 'a'), results(11.2, 'b'))
+        self.assertNotEqual(results(11.2, 'a'), results(10.9, 'a'))
 
 
 class File(unittest.TestCase):

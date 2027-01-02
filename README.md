@@ -17,8 +17,9 @@ Once a day, a Claude scheduled task starts the "Daily update" workflow in `.gith
 - updates pull requests on the list that have been merged, closed, reopened or taken out of draft
 - marks merged ones as reverted when the revert was made with GitHub's Revert button
 - puts every new pull request, apart from ones by bots, and any other possible reverts, in the `review` list in `data.json`
+- does the same for open ones already on the list when their description or comments change, and once more when they're merged or closed, so that new benchmark results are picked up. Comments by bots are ignored, apart from Simorgh's own benchmark. `seen` in `data.json` is how it notices a change
 
-When that finishes, the same task reads the ones in `review`, adds those that belong and pushes to `main`. [REVIEW.md](REVIEW.md) has the rules it follows, so change that file to change what gets on the list. The page shows when the last check was, and says so if it was over three days ago.
+When that finishes, the same task reads the ones in `review`, adds those that belong, updates any figures that changed and pushes to `main`. [REVIEW.md](REVIEW.md) has the rules it follows, so change that file to change what gets on the list. The page shows when the last check was, and says so if it was over three days ago.
 
 To run it by hand, run the "Daily update" workflow. `python3 update.py --dry-run` prints what it would collect without changing anything, and needs a `GITHUB_TOKEN`. `tests/` runs before each update.
 

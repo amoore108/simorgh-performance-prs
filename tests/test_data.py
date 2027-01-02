@@ -46,6 +46,7 @@ class Data(unittest.TestCase):
         for item in DATA['review']:
             self.assertIs(type(item['n']), int)
             self.assertIn(item['why'], ('new', 'figures', 'revert'))
+        self.assertTrue(all(re.fullmatch('[0-9a-f]{12}', value) for value in DATA.get('seen', {}).values()))
 
 
 if __name__ == '__main__':
