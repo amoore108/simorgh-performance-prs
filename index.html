@@ -57,9 +57,10 @@ i.sq{flex:none;width:11px;height:11px;border-radius:3px;display:inline-block}
 .menu [aria-checked=true]:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--fg) 7%,var(--bg))}
 #find{width:230px;padding:0 16px 0 38px;border-radius:22px;border:1px solid var(--line);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23858480' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 14px center/16px}
 #find::placeholder{color:var(--muted)}
-.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:24px;margin-top:4px;font-size:15px;color:var(--muted)}
-.how{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
-.how:hover{color:var(--fg)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;margin:16px 0 12px;font-size:15px;color:var(--muted)}
+.how{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 11px;border:1px solid color-mix(in srgb,var(--fg) 20%,var(--bg));border-radius:18px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.how:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,var(--bg))}
+@media(pointer:coarse){.how{min-height:44px;border-radius:22px}}
 dialog{width:min(620px,calc(100vw - 32px));max-height:min(760px,calc(100dvh - 32px));padding:0 28px 28px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);overscroll-behavior:contain}
 dialog::backdrop{background:rgb(0 0 0/.5)}
 html:has(dialog[open]){overflow:hidden}
@@ -128,7 +129,7 @@ footer p+p{margin-top:8px}
 <header>
 <h1>Simorgh performance fixes</h1>
 <p class="lead" id="lead" hidden></p>
-<div class="meta"><button type="button" class="how" id="how" aria-haspopup="dialog">How PRs are chosen and measured</button><p id="live"></p></div>
+<div class="meta"><button type="button" class="how" id="how" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.5v3.25M8 5.1v.01"/></svg>How PRs are chosen and measured</button><p id="live"></p></div>
 <div class="keys" id="keys"></div>
 </header>
 <div class="tools">
