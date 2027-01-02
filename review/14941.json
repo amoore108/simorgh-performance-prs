@@ -1,0 +1,28 @@
+{
+ "number": 14941,
+ "title": "Ws 3622 investigate keeping track of element in focus",
+ "state": "open",
+ "draft": true,
+ "created_at": "2027-01-01T21:41:48Z",
+ "closed_at": null,
+ "merged_at": null,
+ "body": "Resolves JIRA: \n\nSummary\n======\n_A very high-level summary of easily-reproducible changes that can be understood by non-devs, and why these changes where made._\n\nCode changes\n======\n- _List key code changes that have been made._\n\nTesting\n======\n1. _List the steps required to test this PR._\n\n## Useful Links\n - [Coding Standards](https://github.com/bbc/simorgh/blob/latest/docs/Coding-Standards/README.md)\n - [Repository use guidelines](https://github.com/bbc/simorgh-infrastructure/blob/latest/documentation/repository-guidelines.md)\n- _Add Links to useful resources related to this PR if applicable._\n",
+ "comments": [],
+ "files": [
+  {
+   "name": "src/app/components/Navigation/__snapshots__/index.canonical.test.tsx.snap",
+   "added": 1,
+   "removed": 0
+  },
+  {
+   "name": "src/app/components/Navigation/index.canonical.tsx",
+   "added": 106,
+   "removed": 11
+  },
+  {
+   "name": "src/app/legacy/psammead/psammead-navigation/src/DropdownNavigation/index.jsx",
+   "added": 7,
+   "removed": 1
+  }
+ ]
+}
